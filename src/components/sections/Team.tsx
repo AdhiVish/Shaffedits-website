@@ -19,7 +19,7 @@ export const team: Member[] = [
     signature: sig("sig-shafeeq.webp"),
   },
   { name: "Rukshanda", role: "Video Editor", signature: sig("sig-rukshanda.webp") },
-  { name: "Adhi", role: "Web Developer", signature: sig("sig-adhi.webp") },
+  { name: "Adhi", role: "Web Developer", image: sig("adhi.webp"), signature: sig("sig-adhi.webp") },
   { name: "Juhainah", role: "Content & Social Media", signature: sig("sig-juhainah.webp") },
   { name: "Sanah", role: "Content & Social Media Intern", signature: sig("sig-sanah.webp") },
   { name: "Rifa", role: "Content & Social Media Intern", signature: sig("sig-rifa.webp") },
