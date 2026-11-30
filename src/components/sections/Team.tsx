@@ -13,7 +13,7 @@ const sig = (f: string) => `${import.meta.env.BASE_URL}team/${f}`;
 
 export const team: Member[] = [
   {
-    name: "Mohammed Shafeeq",
+    name: "Shafeeq",
     role: "Founder & Creative Director",
     bio: "Leads the agency's creative vision, brand strategy, client relationships, and campaign direction while ensuring every project creates meaningful business impact.",
     signature: sig("sig-shafeeq.webp"),
