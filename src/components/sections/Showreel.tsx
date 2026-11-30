@@ -112,7 +112,7 @@ function ReelCard({ v, i, active, W }: { v: Video; i: number; active: boolean; W
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           className="h-full w-full object-cover"
         />
       ) : (
