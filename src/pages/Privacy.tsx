@@ -72,8 +72,9 @@ export default function Privacy() {
                 contact form being sent repeatedly. These are stored in your browser and never leave it.
               </li>
               <li>
-                <span className="text-white">Analytics</span>: only set if you press Accept in the cookie banner. They
-                help us understand which pages are useful.
+                <span className="text-white">Analytics</span>: Google Analytics (loaded through Google Tag Manager), only
+                if you press Accept in the cookie banner. It helps us understand which pages are useful. We don't use
+                it for advertising, and you can switch it off at any time.
               </li>
             </ul>
             <button
