@@ -42,7 +42,7 @@ export function BigOutro() {
   return (
     <section ref={ref} data-rail-light className="relative h-[220vh] bg-white text-black">
       <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-4 text-center">
-        <h2 aria-label="Got an idea?" className="font-display text-[clamp(4rem,19vw,20rem)] font-black leading-[0.82] tracking-tight">
+        <h2 aria-label="Got an idea?" className="font-display text-[clamp(4rem,24vw,20rem)] font-black md:text-[clamp(4rem,19vw,20rem)] leading-[0.82] tracking-tight">
           {LINES.map((line) => (
             <span key={line} aria-hidden className="block whitespace-nowrap">
               {line.split("").map((ch) => (
@@ -51,7 +51,7 @@ export function BigOutro() {
             </span>
           ))}
         </h2>
-        <motion.p style={{ opacity: sub, y: subY }} className="mt-8 max-w-md text-lg font-medium text-[#2641FF] md:text-xl">
+        <motion.p style={{ opacity: sub, y: subY }} className="mt-6 max-w-md text-sm font-medium text-[#2641FF] md:mt-8 md:text-xl">
           Good. Let's make it loud. Tell us about it below ↓
         </motion.p>
         <motion.a
@@ -59,9 +59,9 @@ export function BigOutro() {
           target="_blank"
           rel="noopener noreferrer"
           style={{ opacity: sub, y: subY, pointerEvents: ctaEvents }}
-          className="group mt-8 inline-flex items-center gap-3 rounded-full bg-black px-8 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-[0_18px_40px_-14px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-105"
+          className="group mt-6 inline-flex items-center gap-2.5 rounded-full bg-black px-6 py-3 text-[11px] font-bold md:mt-8 md:gap-3 md:px-8 md:py-4 md:text-sm uppercase tracking-[0.14em] text-white shadow-[0_18px_40px_-14px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:-translate-y-0.5 hover:scale-105"
         >
-          <FaWhatsapp className="size-5 text-[#25D366] transition-transform duration-300 group-hover:rotate-12" aria-hidden />
+          <FaWhatsapp className="size-4 md:size-5 text-[#25D366] transition-transform duration-300 group-hover:rotate-12" aria-hidden />
           Chat us on WhatsApp
         </motion.a>
       </div>
