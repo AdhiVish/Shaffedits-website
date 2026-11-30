@@ -1,4 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { PAGES, structuredData } from "./src/data/seo";
 
 /**
  * Content Security Policy, added to the built page only (the dev server needs
@@ -47,6 +50,75 @@ function linkPreview(): Plugin {
   };
 }
 
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * SEO at build time (src/data/seo.ts is the source):
+ *  - every page gets the business + website structured data (JSON-LD)
+ *  - each route gets its own static HTML copy (e.g. dist/about.html) with its
+ *    title, description, canonical and link-preview tags baked in. GitHub Pages
+ *    serves /about from about.html with a 200, instead of the 404 fallback.
+ *  - sitemap.xml and robots.txt
+ */
+function seoPages(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "seo-pages",
+    apply: "build",
+    configResolved: (c) => {
+      outDir = c.build.outDir;
+    },
+    transformIndexHtml: () => [
+      { tag: "link", attrs: { rel: "canonical", href: `${SITE_URL}/` }, injectTo: "head" },
+      ...structuredData(SITE_URL).map((d) => ({
+        tag: "script",
+        attrs: { type: "application/ld+json" },
+        children: JSON.stringify(d),
+        injectTo: "head" as const,
+      })),
+    ],
+    closeBundle() {
+      const shell = readFileSync(join(outDir, "index.html"), "utf8");
+      for (const [path, { title, description }] of Object.entries(PAGES)) {
+        if (path === "/") continue;
+        const url = `${SITE_URL}${path}`;
+        const t = esc(title);
+        const d = esc(description);
+        const html = shell
+          .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+          .replace(/(<meta\s+name="description"\s+content=")[^"]*/, `$1${d}`)
+          .replace(/(<meta property="og:title" content=")[^"]*/, `$1${t}`)
+          .replace(/(property="og:description"\s+content=")[^"]*/, `$1${d}`)
+          .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${t}`)
+          .replace(/(name="twitter:description"\s+content=")[^"]*/, `$1${d}`)
+          .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+          .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`);
+        const file = join(outDir, `${path.slice(1)}.html`);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, html);
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const urls = Object.keys(PAGES)
+        .filter((p) => p !== "/privacy")
+        .map((p) => `  <url><loc>${SITE_URL}${p === "/" ? "/" : p}</loc><lastmod>${today}</lastmod></url>`)
+        .join("\n");
+      writeFileSync(
+        join(outDir, "sitemap.xml"),
+        `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`,
+      );
+      writeFileSync(join(outDir, "robots.txt"), `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`);
+    },
+  };
+}
+
 function securityHeaders(): Plugin {
   return {
     name: "security-meta",
@@ -65,7 +137,7 @@ export default defineConfig({
   // GitHub Pages project site: https://adhivish.github.io/Shaffedits-website/
   // If you move to a custom domain (e.g. shaffedits.com), change this back to "/".
   base: "/Shaffedits-website/",
-  plugins: [react(), tailwindcss(), tsconfigPaths(), securityHeaders(), linkPreview()],
+  plugins: [react(), tailwindcss(), tsconfigPaths(), securityHeaders(), linkPreview(), seoPages()],
   build: {
     outDir: "dist",
     sourcemap: false,

@@ -79,7 +79,7 @@ const PROJECTS: Project[] = [
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Cycles through a client's pieces: each new one wipes in over the last. */
-function Slides({ images, interval, offset, running, pos }: { images: string[]; interval: number; offset: number; running: boolean; pos?: string }) {
+function Slides({ images, interval, offset, running, pos, label }: { images: string[]; interval: number; offset: number; running: boolean; pos?: string; label: string }) {
   const [i, setI] = useState(0);
   const ready = useRef<Set<number>>(new Set([0]));
 
@@ -122,7 +122,7 @@ function Slides({ images, interval, offset, running, pos }: { images: string[]; 
         <motion.img
           key={i}
           src={images[i]}
-          alt=""
+          alt={label}
           draggable={false}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: pos }}
@@ -159,7 +159,7 @@ function Tile({ p, index, show, live }: { p: Project; index: number; show: boole
       transition={{ duration: 1.1, delay: 0.15 + index * 0.1, ease: EASE }}
       className={`relative min-h-0 overflow-hidden rounded-2xl bg-neutral-900 md:rounded-3xl ${p.area}`}
     >
-      <Slides pos={p.pos} images={p.images} interval={p.big ? 3200 : 2700 + index * 230} offset={1400 + index * 520} running={live} />
+      <Slides label={`${p.client}: branding and content by Shaffedits`} pos={p.pos} images={p.images} interval={p.big ? 3200 : 2700 + index * 230} offset={1400 + index * 520} running={live} />
 
       {/* legibility gradient + client name */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/15 to-black/30" />

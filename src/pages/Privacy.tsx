@@ -1,18 +1,11 @@
-import { useEffect } from "react";
 import { openCookieSettings } from "@/components/layout/CookieConsent";
+import { SEOHead } from "@/components/services/SEOHead";
 
 /** Privacy & Cookie Policy. DRAFT: have it checked by a legal adviser before relying on it. */
 export default function Privacy() {
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Privacy & Cookie Policy | Shaffedits";
-    return () => {
-      document.title = prev;
-    };
-  }, []);
-
   return (
     <section className="bg-black px-6 pb-28 pt-40 text-white md:pt-48">
+      <SEOHead path="/privacy" />
       <div className="mx-auto max-w-3xl">
         <p className="mb-4 text-xs font-medium uppercase tracking-[0.4em] text-white/50">Legal</p>
         <h1 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] font-black leading-[0.95] tracking-tight">
