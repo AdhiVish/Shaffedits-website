@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { openCookieSettings } from "./CookieConsent";
 import { motion, useTransform } from "motion/react";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import logoWhite from "@/assets/logo-white.png";
@@ -77,6 +78,10 @@ export function Footer() {
         </Link>.
         </p>
         <p>Creative agency — Made with intention.</p>
+        <p className="flex gap-4">
+          <Link to="/privacy" className="transition-colors hover:text-white">Privacy Policy</Link>
+          <button type="button" onClick={openCookieSettings} className="transition-colors hover:text-white">Cookie settings</button>
+        </p>
       </div>
     </footer>
   );

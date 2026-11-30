@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { sendContactEnquiry } from "@/lib/contactEmail";
+import { checkSpam, recordSend } from "@/lib/spamGuard";
 import { Instagram, Linkedin, Youtube, CheckCircle2, AlertCircle } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { GlowButton } from "../ui/GlowButton";
@@ -18,11 +20,15 @@ const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(160),
   phone: z.string().trim().min(6, "Enter a valid phone").max(30),
   message: z.string().trim().min(10, "Give us a little more context").max(1500),
+  consent: z.boolean().refine((v) => v, "Please confirm you've read the privacy policy"),
 });
 type FormData = z.infer<typeof schema>;
 
 export function ContactCTA() {
-  const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "success" | "error" | "cooldown">("idle");
+  // spam protection (see lib/spamGuard): hidden honeypot field + time since the form appeared
+  const [honeypot, setHoneypot] = useState("");
+  const startedAt = useRef(Date.now());
   const {
     register,
     handleSubmit,
@@ -37,14 +43,27 @@ export function ContactCTA() {
       email: "",
       phone: "",
       message: "",
+      consent: false,
     },
   });
   const phone = watch("phone");
 
   const onSubmit = async (data: FormData) => {
+    const verdict = checkSpam({ honeypot, startedAt: startedAt.current, message: data.message });
+    if (verdict === "bot") {
+      // look like it worked, so the bot learns nothing
+      setState("success");
+      reset();
+      return;
+    }
+    if (verdict === "cooldown") {
+      setState("cooldown");
+      return;
+    }
     setState("sending");
     try {
       await sendContactEnquiry(data);
+      recordSend();
       setState("success");
       reset();
     } catch (err) {
@@ -101,7 +120,7 @@ export function ContactCTA() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, delay: 0.1 }}
           onSubmit={handleSubmit(onSubmit)}
-          className="md:col-span-7"
+          className="relative md:col-span-7"
           noValidate
         >
           <p className="mb-8 text-sm text-white/60">
@@ -140,9 +159,36 @@ export function ContactCTA() {
               </Suspense>
             </Field>
             <Field label="Message" error={errors.message?.message} className="sm:col-span-2">
-              <textarea {...register("message")} rows={5} className={inputCls} placeholder="Tell us about your brand & goals" />
+              <textarea {...register("message")} rows={5} maxLength={1500} className={inputCls} placeholder="Tell us about your brand & goals" />
             </Field>
           </div>
+
+          {/* honeypot: hidden from people (and screen readers), bots fill it in */}
+          <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label>
+              Company website
+              <input
+                type="text"
+                name="company_website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
+
+          <label className="mt-8 flex cursor-pointer items-start gap-3 text-sm text-white/60">
+            <input type="checkbox" {...register("consent")} className="mt-0.5 h-4 w-4 shrink-0 accent-[#2641FF]" />
+            <span>
+              I agree that Shaffedits may use these details to reply to my enquiry, as described in the{" "}
+              <Link to="/privacy" className="text-white underline underline-offset-2 hover:text-[#AEFF00]">
+                Privacy Policy
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.consent?.message && <p className="mt-2 text-xs text-red-300">{errors.consent.message}</p>}
 
           <div className="mt-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
             <GlowButton type="submit" disabled={state === "sending"} tone="onDark">
@@ -152,6 +198,12 @@ export function ContactCTA() {
               <p role="status" className="flex items-center gap-2 text-sm text-white">
                 <CheckCircle2 className="h-4 w-4" />
                 Thanks — we'll be in touch within one business day.
+              </p>
+            )}
+            {state === "cooldown" && (
+              <p role="alert" className="flex items-center gap-2 text-sm text-white/80">
+                <AlertCircle className="h-4 w-4" />
+                You've just sent us a message. Please wait a minute, or reach us on WhatsApp.
               </p>
             )}
             {state === "error" && (

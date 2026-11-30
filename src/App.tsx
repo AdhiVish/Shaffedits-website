@@ -12,6 +12,8 @@ import { Grain, ScrollHUD } from "@/components/wild/ScrollHUD";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
 import NotFound from "@/pages/NotFound";
+import Privacy from "@/pages/Privacy";
+import { CookieConsent } from "@/components/layout/CookieConsent";
 
 import BrandingDesign from "@/pages/services/BrandingDesign";
 import ContentCreationAnimation from "@/pages/services/ContentCreationAnimation";
@@ -63,11 +65,13 @@ function App() {
             element={<TechnicalGraphicsAnimation />}
           />
 
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </AnimatePresence>
       </main>
       <Footer />
+      <CookieConsent />
     </>
   );
 }
