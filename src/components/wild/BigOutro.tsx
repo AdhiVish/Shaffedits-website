@@ -41,8 +41,8 @@ export function BigOutro() {
 
   return (
     <section ref={ref} data-rail-light className="relative h-[220vh] bg-white text-black">
-      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-4 text-center">
-        <h2 aria-label="Got an idea?" className="font-display text-[clamp(4rem,24vw,20rem)] font-black md:text-[clamp(4rem,19vw,20rem)] leading-[0.82] tracking-tight">
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-2 text-center md:px-4">
+        <h2 aria-label="Got an idea?" className="font-display text-[clamp(4rem,28vw,20rem)] font-black md:text-[clamp(4rem,19vw,20rem)] leading-[0.82] tracking-tight">
           {LINES.map((line) => (
             <span key={line} aria-hidden className="block whitespace-nowrap">
               {line.split("").map((ch) => (
