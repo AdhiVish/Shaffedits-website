@@ -5,6 +5,8 @@ import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
 import { ArrowButton } from "../ui/ArrowButton";
 import logoWhite from "@/assets/logo-white.png";
+// Phones get a 1600px copy: the full 3857px PNG is a huge texture to move and fade every frame.
+import logoWhiteSmall from "@/assets/logo-white-1600.webp";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const base = import.meta.env.BASE_URL;
@@ -62,7 +64,7 @@ function FloatingCard({ card, index, progress }: { card: Card; index: number; pr
         transform: `translate3d(calc(var(--px, 0) * ${card.depth}px), calc(var(--py, 0) * ${card.depth}px), 0) rotate(${card.rot}deg)`,
       }}
     >
-      <motion.div style={{ x, y, scale, rotate: spin }}>
+      <motion.div style={{ x, y, scale, rotate: spin, willChange: "transform" }}>
         <motion.div
           initial={{ opacity: 0, scale: 0.4, y: 120, rotate: card.fx * -40 }}
           animate={{ opacity: card.far ? 0.5 : 1, scale: 1, y: 0, rotate: 0 }}
@@ -102,7 +104,7 @@ function MaskedLine({
   x: MotionValue<string>;
 }) {
   return (
-    <motion.span className="block" style={{ x }}>
+    <motion.span className="block" style={{ x, willChange: "transform" }}>
       {words.map((w, i) => (
         <span key={w + i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
           <motion.span
@@ -237,15 +239,15 @@ export function Hero() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%]"
           style={{ background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(255,255,255,0.08), transparent 70%)" }}
         />
-        <motion.div
+        {!phone && <motion.div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 h-[80vmax] w-[80vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.045),rgba(255,255,255,0.02)_55%,transparent)]"
           animate={phone ? undefined : { x: ["-18%", "14%", "-6%", "-18%"], y: ["-10%", "8%", "14%", "-10%"], scale: [1, 1.15, 0.95, 1] }}
           transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        />
+        />}
 
         {/* Soft cursor spotlight */}
-        <div ref={spotRef} aria-hidden className="pointer-events-none absolute inset-0">
+        <div ref={spotRef} aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
           <div
             className="absolute inset-0"
             style={{
@@ -259,10 +261,10 @@ export function Hero() {
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          style={{ y: logoY, scale: logoScale, opacity: logoOpacity }}
+          style={{ y: logoY, scale: logoScale, opacity: logoOpacity, willChange: "transform, opacity" }}
         >
           <motion.img
-            src={logoWhite}
+            src={phone ? logoWhiteSmall : logoWhite}
             alt=""
             draggable={false}
             decoding="async"
@@ -280,12 +282,12 @@ export function Hero() {
         {/* edge shading: fades out as you scroll so the rising logo reads as solid white */}
         <motion.div
           aria-hidden
-          style={{ opacity: vignette }}
+          style={{ opacity: vignette, willChange: "opacity" }}
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.75)_100%)]"
         />
 
         <motion.div
-          style={{ scale: headScale, opacity: headOpacity }}
+          style={phone ? { opacity: headOpacity, willChange: "opacity" } : { scale: headScale, opacity: headOpacity }}
           className="relative z-10 mx-auto max-w-6xl text-center"
         >
           <motion.p
@@ -306,7 +308,7 @@ export function Hero() {
             <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={line2X} />
           </h1>
 
-          <motion.div style={{ y: subY }}>
+          <motion.div style={{ y: subY, willChange: "transform" }}>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

@@ -61,7 +61,7 @@ export function VelocityMarquee({
 
   return (
     <div ref={box} className={cn("overflow-hidden whitespace-nowrap", className)}>
-      <motion.div style={{ x, skewX }} className="flex w-max flex-nowrap">
+      <motion.div style={{ x, skewX, willChange: "transform" }} className="flex w-max flex-nowrap">
         {[0, 1, 2, 3].map((k) => (
           <div key={k} aria-hidden={k > 0} className={cn("flex shrink-0 items-center", innerClassName)}>
             {children}

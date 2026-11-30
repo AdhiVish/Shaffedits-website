@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { Play, X, Film } from "lucide-react";
@@ -22,8 +23,50 @@ const videos: Video[] = [
 
 const RATIO = 16 / 9; // vertical reel cards
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** Phones and touch screens: the hand is a still picture, tap opens the player. */
+/** Phones and touch screens: no hover, so cards are picked with a tap / finger slide. */
 const STILL_QUERY = "(max-width: 767px), (hover: none)";
+
+/**
+ * Touch screens have no hover, so the "pick" is done with a finger instead:
+ * tap a card to pick it, or slide a finger sideways across the hand (vertical
+ * swipes still scroll the page). Tapping outside the hand puts the card back.
+ */
+function useTouchPick(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  setPicked: (i: number | null) => void,
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    let down = false;
+    const at = (x: number, y: number) => {
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-card]");
+      return hit && el.contains(hit) ? Number(hit.dataset.card) : null;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      if (!el.contains(e.target as Node)) setPicked(null);
+      else down = true;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || e.pointerType === "mouse") return;
+      const i = at(e.clientX, e.clientY);
+      if (i !== null) setPicked(i);
+    };
+    const onUp = () => (down = false);
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    el.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerup", onUp, { passive: true });
+    document.addEventListener("pointercancel", onUp, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onUp);
+    };
+  }, [ref, enabled, setPicked]);
+}
 
 function useHandSize() {
   const calc = () => {
@@ -181,7 +224,7 @@ export function Showreel() {
   }, []);
 
   const inView = useInView(handRef, { once: true, amount: 0.25 });
-  const open = still || inView;
+  const open = inView;
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -190,7 +233,8 @@ export function Showreel() {
   }, [open]);
 
   const [hovered, setHovered] = useState<number | null>(null);
-  const picked = still ? null : hovered;
+  const picked = hovered;
+  useTouchPick(handRef, still, setHovered);
   const [playing, setPlaying] = useState<number | null>(null);
   const close = useCallback(() => setPlaying(null), []);
 
@@ -200,7 +244,7 @@ export function Showreel() {
   const SPREAD = W * step;
   // An arch instead of a dip: the middle card stands tallest, the outer cards fall away.
   const DROP = W * (phone ? 0.05 : 0.07);
-  const LIFT = still ? 0 : W * 0.45;
+  const LIFT = W * 0.45;
 
   return (
     <section
@@ -236,14 +280,14 @@ export function Showreel() {
           <span className="block font-light normal-case italic text-white/60">on our work</span>
         </h2>
         <p className="mx-auto mt-5 max-w-md text-sm text-white/50">
-          {still ? "Tap a reel to watch it." : "Hover a reel for a preview, click to watch it full screen."}
+          {still ? "Tap a reel to preview it, tap again to watch." : "Hover a reel for a preview, click to watch it full screen."}
         </p>
       </div>
 
       {/* the hand of reels */}
       <ul
         ref={handRef}
-        className="relative mx-auto mt-10 md:mt-24"
+        className="relative mx-auto mt-10 touch-pan-y md:mt-24"
         style={{ height: LIFT + H + DROP * mid * mid + 24 }}
         aria-label="Videos"
         onMouseLeave={() => setHovered(null)}
@@ -270,7 +314,8 @@ export function Showreel() {
                 transformOrigin: "50% 100%",
               }}
               // dealt from a face-down pile in the middle, flipping over as they spread
-              initial={still ? false : { x: 0, y: 80, rotate: 0, rotateY: 180, opacity: 0, scale: 0.85 }}
+              data-card={i}
+              initial={{ x: 0, y: 80, rotate: 0, rotateY: 180, opacity: 0, scale: 0.85 }}
               animate={open ? { x, y, rotate, rotateY: 0, scale, opacity: 1 } : undefined}
               transition={
                 settled
@@ -278,7 +323,7 @@ export function Showreel() {
                   : { duration: 1, delay: 0.1 + Math.abs(k) * 0.08, ease: EASE }
               }
               onMouseEnter={still ? undefined : () => setHovered(i)}
-              onClick={() => setPlaying(i)}
+              onClick={() => (still && picked !== i ? setHovered(i) : setPlaying(i))}
             >
               <button
                 type="button"

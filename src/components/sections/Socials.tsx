@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { motion, useInView } from "motion/react";
 import { Instagram, ArrowUpRight } from "lucide-react";
 import { GlowButton } from "@/components/ui/GlowButton";
@@ -23,8 +24,50 @@ const posts: { image?: string; alt: string; contain?: string }[] = [
 // Card height / width — tall, phone-story shaped cards like an Instagram reel.
 const RATIO = 1.7;
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** Phones and other touch screens: no fan animations. */
+/** Phones and other touch screens: no hover, so cards are picked with a tap / finger slide. */
 const STILL_QUERY = "(max-width: 767px), (hover: none)";
+
+/**
+ * Touch screens have no hover, so the "pick" is done with a finger instead:
+ * tap a card to pick it, or slide a finger sideways across the hand (vertical
+ * swipes still scroll the page). Tapping outside the hand puts the card back.
+ */
+function useTouchPick(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  setPicked: (i: number | null) => void,
+) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    let down = false;
+    const at = (x: number, y: number) => {
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-card]");
+      return hit && el.contains(hit) ? Number(hit.dataset.card) : null;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      if (!el.contains(e.target as Node)) setPicked(null);
+      else down = true;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || e.pointerType === "mouse") return;
+      const i = at(e.clientX, e.clientY);
+      if (i !== null) setPicked(i);
+    };
+    const onUp = () => (down = false);
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    el.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerup", onUp, { passive: true });
+    document.addEventListener("pointercancel", onUp, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onUp);
+    };
+  }, [ref, enabled, setPicked]);
+}
 
 /** Card width and spacing that keep the whole fan well inside the screen edges. */
 function useFanSize() {
@@ -65,7 +108,7 @@ export function Socials() {
   }, []);
   // The fan opens once it scrolls into view.
   const inView = useInView(fanRef, { once: true, amount: 0.25 });
-  const open = still || inView;
+  const open = inView;
   // After the opening deal, cards react with a springy feel.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -75,14 +118,15 @@ export function Socials() {
   }, [open]);
   // The card being "picked" out of the hand (hover, desktop only).
   const [hovered, setPicked] = useState<number | null>(null);
-  const picked = still ? null : hovered;
+  const picked = hovered;
+  useTouchPick(fanRef, still, setPicked);
 
   const H = Math.round(W * RATIO);
   const mid = (posts.length - 1) / 2;
   const SPREAD = W * step; // horizontal step between card centres
   const TILT = tilt; // degrees of rotation per step out from the middle
   const DROP = W * 0.06; // how much lower each card sits, growing outwards
-  const LIFT = still ? 0 : W * 0.5; // how far a picked card rises out of the hand (room kept above the fan)
+  const LIFT = W * 0.5; // how far a picked card rises out of the hand (room kept above the fan)
 
   return (
     <section
@@ -114,7 +158,7 @@ export function Socials() {
       {/* The fan */}
       <ul
         ref={fanRef}
-        className="relative mx-auto mt-10 md:mt-14"
+        className="relative mx-auto mt-10 touch-pan-y md:mt-14"
         style={{ height: LIFT + H + DROP * mid * mid + 24 }}
         aria-label="Latest Instagram posts"
         onMouseLeave={() => setPicked(null)}
@@ -131,7 +175,8 @@ export function Socials() {
           return (
             <motion.li
               key={i}
-              className={`absolute left-1/2 ${still ? "" : "cursor-pointer"}`}
+              className="absolute left-1/2 cursor-pointer"
+              data-card={i}
               style={{
                 top: LIFT,
                 width: W,
@@ -140,7 +185,7 @@ export function Socials() {
                 zIndex: isPicked ? 50 : 10 - Math.round(Math.abs(k) * 2),
                 transformOrigin: "50% 100%",
               }}
-              initial={still ? false : { x: 0, y: 60, rotate: 0, opacity: 0 }}
+              initial={{ x: 0, y: 60, rotate: 0, opacity: 0 }}
               animate={open ? { x, y, rotate, scale, opacity: 1 } : undefined}
               transition={
                 settled
@@ -148,6 +193,7 @@ export function Socials() {
                   : { duration: 0.9, delay: Math.abs(k) * 0.06, ease: EASE }
               }
               onMouseEnter={still ? undefined : () => setPicked(i)}
+              onClick={still ? () => setPicked(picked === i ? null : i) : undefined}
             >
               <div
                 className={`relative h-full w-full overflow-hidden border bg-[#0d0d0d] transition-[border-color,box-shadow,filter] duration-300 ${
