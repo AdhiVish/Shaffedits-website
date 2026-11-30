@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
+import { PhoneHero } from "./PhoneHero";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
@@ -8,8 +9,8 @@ import logoWhite from "@/assets/logo-white.png";
 // Phones get a 1600px copy: the full 3857px PNG is a huge texture to move and fade every frame.
 import logoWhiteSmall from "@/assets/logo-white-1600.webp";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-const base = import.meta.env.BASE_URL;
+export const EASE = [0.16, 1, 0.3, 1] as const;
+export const base = import.meta.env.BASE_URL;
 
 /**
  * The entrance delays are timed to start as the first-visit preloader lifts.
@@ -17,7 +18,12 @@ const base = import.meta.env.BASE_URL;
  * everything plays ~1.2s sooner instead of leaving the hero empty.
  */
 let returning = false;
-const wait = (s: number) => (returning ? Math.max(0, s - 1.2) : s);
+export const wait = (s: number) => (returning ? Math.max(0, s - 1.2) : s);
+/** Call when the hero unmounts: if we're leaving the home page, the next visit skips the preloader wait. */
+export const markReturning = () => {
+  const home = base.replace(/\/$/, "");
+  if (window.location.pathname.replace(/\/$/, "") !== home) returning = true;
+};
 
 type Card = {
   src: string;
@@ -33,7 +39,7 @@ type Card = {
   desktopOnly?: boolean;
 };
 
-const CARDS: Card[] = [
+export const CARDS: Card[] = [
   { src: "h01", pos: "left-[-2%] top-[9%]", w: "w-[26vw] md:w-[11vw]", rot: -7, depth: 34, fx: -1, fy: -1 },
   { src: "h05", pos: "left-[2%] top-[39%]", w: "w-[24vw] md:w-[10vw]", rot: 4, depth: 52, fx: -1.3, fy: 0, desktopOnly: true },
   { src: "h06", pos: "left-[7%] top-[66%]", w: "w-[26vw] md:w-[11vw]", rot: -4, depth: 40, fx: -1, fy: 1 },
@@ -92,7 +98,7 @@ function FloatingCard({ card, index, progress }: { card: Card; index: number; pr
 }
 
 /** One headline line whose words rise out from behind a mask. */
-function MaskedLine({
+export function MaskedLine({
   words,
   start,
   accentIndex,
@@ -122,7 +128,12 @@ function MaskedLine({
   );
 }
 
+/** Phones get their own hero (see PhoneHero); desktop keeps the scroll-scrubbed one. */
 export function Hero() {
+  return useIsPhone() ? <PhoneHero /> : <DesktopHero />;
+}
+
+function DesktopHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const phone = useIsPhone();
@@ -173,13 +184,7 @@ export function Hero() {
 
   // Leaving the home page for another route: the next visit to the hero skips the preloader wait.
   // (React's dev double-mount also unmounts once, but the URL is still the home page then.)
-  useEffect(
-    () => () => {
-      const home = base.replace(/\/$/, "");
-      if (window.location.pathname.replace(/\/$/, "") !== home) returning = true;
-    },
-    [],
-  );
+  useEffect(() => markReturning, []);
 
   // Cursor spotlight + card parallax: written straight to CSS variables (no re-renders).
   useEffect(() => {
