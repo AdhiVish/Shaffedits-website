@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
-import { PhoneHero } from "./PhoneHero";
+import { PhoneHero, supportsScrollTimeline } from "./PhoneHero";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
@@ -130,7 +130,9 @@ export function MaskedLine({
 
 /** Phones get their own hero (see PhoneHero); desktop keeps the scroll-scrubbed one. */
 export function Hero() {
-  return useIsPhone() ? <PhoneHero /> : <DesktopHero />;
+  // Phones whose browser has CSS scroll timelines get the stutter-free version;
+  // older phone browsers fall back to the JS-driven one.
+  return useIsPhone() && supportsScrollTimeline() ? <PhoneHero /> : <DesktopHero />;
 }
 
 function DesktopHero() {
