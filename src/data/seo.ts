@@ -73,7 +73,7 @@ export const BUSINESS = {
   foundingDate: "2021",
   phone: "+91-88077-05502",
   email: "hi@shaffedits.com",
-  street: "New No. 47, SPS 2nd Street, Ganapathy Colony, Royapettah",
+  street: "New No 47, SPS, 2nd St, Ganapathy Colony, Royapettah",
   city: "Chennai",
   region: "Tamil Nadu",
   postalCode: "600086",
