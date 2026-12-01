@@ -41,12 +41,14 @@ export const team: Member[] = [
     name: "Sanah",
     role: "Content & Social Media Intern",
     bio: "Supports content planning, creative ideation, and social media activities, helping brands communicate effectively and build a consistent online presence.",
+    image: sig("sanah.webp"),
     signature: sig("sig-sanah.webp"),
   },
   {
     name: "Rifa",
     role: "Content & Social Media Intern",
     bio: "Contributes to creative content development, social media ideas, and brand storytelling, helping bring fresh perspectives to digital campaigns and online engagement.",
+    image: sig("rifa.webp"),
     signature: sig("sig-rifa.webp"),
   },
 ];
