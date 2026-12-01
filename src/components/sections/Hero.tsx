@@ -307,7 +307,7 @@ function DesktopHero() {
               <span className="chrome-bg absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" />
               <span className="chrome-bg relative inline-flex h-2 w-2 rounded-full" />
             </span>
-            Creative Agency · Chennai
+            Creative Agency
           </motion.p>
 
           <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">

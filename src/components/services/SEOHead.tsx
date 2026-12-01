@@ -1,11 +1,9 @@
 import { useEffect } from "react";
-import { PAGES } from "@/data/seo";
 
 interface SEOHeadProps {
-  /** Page path, e.g. "/about". Its title/description come from src/data/seo.ts when listed there. */
+  title: string;
+  description: string;
   path: string;
-  title?: string;
-  description?: string;
 }
 
 function setMeta(nameOrProp: "name" | "property", key: string, content: string) {
@@ -34,9 +32,7 @@ function setCanonical(href: string) {
  * Restores the site-wide defaults on unmount so navigating away (e.g.
  * back to the homepage) doesn't leave a service page's title behind.
  */
-export function SEOHead({ path, ...fallback }: SEOHeadProps) {
-  const title = PAGES[path]?.title ?? fallback.title ?? PAGES["/"].title;
-  const description = PAGES[path]?.description ?? fallback.description ?? PAGES["/"].description;
+export function SEOHead({ title, description, path }: SEOHeadProps) {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = title;
@@ -48,9 +44,7 @@ export function SEOHead({ path, ...fallback }: SEOHeadProps) {
 
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-    const url = `${origin}${base}${path === "/" ? "/" : path}`;
-    setCanonical(url);
-    setMeta("property", "og:url", url);
+    setCanonical(`${origin}${base}${path}`);
 
     return () => {
       document.title = prevTitle;

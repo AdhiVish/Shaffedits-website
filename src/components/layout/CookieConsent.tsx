@@ -25,42 +25,10 @@ const readConsent = (): Consent => {
   return { analytics: false, decided: false };
 };
 
-/** Google tag (Tag Manager container). Its domains are allowed in the CSP in vite.config.ts. */
-const GTM_ID = "GTM-TDZ8P3M2";
-
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 /** Load analytics here, and only here, once the visitor has accepted. */
 function applyConsent(c: Consent) {
   if (c.analytics) {
-    if (window.gtag) {
-      // already loaded this visit (e.g. re-accepted after rejecting)
-      window.gtag("consent", "update", { analytics_storage: "granted" });
-      return;
-    }
-    window.dataLayer = window.dataLayer || [];
-    // eslint-disable-next-line prefer-rest-params
-    window.gtag = function gtag() { window.dataLayer!.push(arguments); };
-    // analytics only: no ad tracking or ad personalisation
-    window.gtag("consent", "default", {
-      analytics_storage: "granted",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
-    window.gtag("js", new Date());
-    const s = document.createElement("script");
-    s.async = true;
-    s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-    document.head.appendChild(s);
-  } else if (window.gtag) {
-    // switched off in Cookie settings: stop analytics storage from now on
-    window.gtag("consent", "update", { analytics_storage: "denied" });
+    // e.g. inject the GA4 / Meta Pixel snippet here once IDs are provided
   }
 }
 

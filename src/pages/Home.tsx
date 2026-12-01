@@ -10,7 +10,6 @@ import { SelectedWork } from "@/components/wild/SelectedWork";
 import { WildClientele } from "@/components/wild/WildClientele";
 import { BigOutro } from "@/components/wild/BigOutro";
 import { ScrollRail } from "@/components/layout/ScrollRail";
-import { SEOHead } from "@/components/services/SEOHead";
 
 /**
  * The scroll-driven home page. Every section reacts to the scroll:
@@ -19,7 +18,6 @@ import { SEOHead } from "@/components/services/SEOHead";
 export default function Home() {
   return (
     <>
-      <SEOHead path="/" />
       <ScrollRail />
       <Hero />
       <ServiceBands />

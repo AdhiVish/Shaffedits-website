@@ -117,7 +117,7 @@ export function PhoneHero() {
               className="mb-6 inline-flex items-center gap-3 text-xs font-medium uppercase text-white/70"
             >
               <span className="chrome-bg relative inline-flex h-2 w-2 rounded-full" />
-              Creative Agency · Chennai
+              Creative Agency
             </motion.p>
 
             <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
