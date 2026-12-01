@@ -30,7 +30,7 @@ const CSP = [
  * URLs, so they're built from this. CHANGE to "https://shaffedits.com" (and set
  * `base` to "/") when the site moves to the custom domain.
  */
-const SITE_URL = "https://adhivish.github.io/Shaffedits-website";
+const SITE_URL = "https://shaffedits.com";
 
 /** Link-preview tags: black card with the white Shaffedits logo (public/og-image.png). */
 function linkPreview(): Plugin {
@@ -136,7 +136,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig({
   // GitHub Pages project site: https://adhivish.github.io/Shaffedits-website/
   // If you move to a custom domain (e.g. shaffedits.com), change this back to "/".
-  base: "/Shaffedits-website/",
+  base: "/",
   plugins: [react(), tailwindcss(), tsconfigPaths(), securityHeaders(), linkPreview(), seoPages()],
   build: {
     outDir: "dist",
