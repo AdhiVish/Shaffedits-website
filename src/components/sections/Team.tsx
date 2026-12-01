@@ -18,11 +18,37 @@ export const team: Member[] = [
     bio: "Leads the agency's creative vision, brand strategy, client relationships, and campaign direction while ensuring every project creates meaningful business impact.",
     signature: sig("sig-shafeeq.webp"),
   },
-  { name: "Rukshanda", role: "Video Editor", signature: sig("sig-rukshanda.webp") },
-  { name: "Adhi", role: "Web Developer", image: sig("adhi.webp"), signature: sig("sig-adhi.webp") },
-  { name: "Juhainah", role: "Content & Social Media Coordinator", signature: sig("sig-juhainah.webp") },
-  { name: "Sanah", role: "Content & Social Media Intern", signature: sig("sig-sanah.webp") },
-  { name: "Rifa", role: "Content & Social Media Intern", signature: sig("sig-rifa.webp") },
+  {
+    name: "Rukshanda",
+    role: "Video Editor",
+    bio: "Brings ideas to life through engaging video edits, visual storytelling, transitions, and motion elements, creating content that captures attention and strengthens brand identity.",
+    signature: sig("sig-rukshanda.webp"),
+  },
+  {
+    name: "Adhi",
+    role: "Web Developer",
+    bio: "Develops and maintains responsive, user-friendly websites, combining functionality and design to create seamless digital experiences for brands and businesses.",
+    image: sig("adhi.webp"),
+    signature: sig("sig-adhi.webp"),
+  },
+  {
+    name: "Juhainah",
+    role: "Content & Social Media Coordinator",
+    bio: "Plans and develops creative content while managing social media platforms, building brand presence, audience engagement, and consistent digital communication.",
+    signature: sig("sig-juhainah.webp"),
+  },
+  {
+    name: "Sanah",
+    role: "Content & Social Media Intern",
+    bio: "Supports content planning, creative ideation, and social media activities, helping brands communicate effectively and build a consistent online presence.",
+    signature: sig("sig-sanah.webp"),
+  },
+  {
+    name: "Rifa",
+    role: "Content & Social Media Intern",
+    bio: "Contributes to creative content development, social media ideas, and brand storytelling, helping bring fresh perspectives to digital campaigns and online engagement.",
+    signature: sig("sig-rifa.webp"),
+  },
 ];
 
 type Page =
