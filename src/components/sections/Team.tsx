@@ -16,6 +16,7 @@ export const team: Member[] = [
     name: "Shafeeq",
     role: "Founder & Creative Director",
     bio: "Leads the agency's creative vision, brand strategy, client relationships, and campaign direction while ensuring every project creates meaningful business impact.",
+    image: sig("shafeeq.webp"),
     signature: sig("sig-shafeeq.webp"),
   },
   {
