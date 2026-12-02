@@ -36,6 +36,7 @@ export const team: Member[] = [
     name: "Juhainah",
     role: "Content & Social Media Coordinator",
     bio: "Plans and develops creative content while managing social media platforms, building brand presence, audience engagement, and consistent digital communication.",
+    image: sig("juhainah.webp"),
     signature: sig("sig-juhainah.webp"),
   },
   {
