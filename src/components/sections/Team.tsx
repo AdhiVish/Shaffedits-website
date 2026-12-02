@@ -20,7 +20,7 @@ export const team: Member[] = [
     signature: sig("sig-shafeeq.webp"),
   },
   {
-    name: "Rukshanda",
+    name: "Rukshandha",
     role: "Video Editor",
     bio: "Brings ideas to life through engaging video edits, visual storytelling, transitions, and motion elements, creating content that captures attention and strengthens brand identity.",
     signature: sig("sig-rukshanda.webp"),
