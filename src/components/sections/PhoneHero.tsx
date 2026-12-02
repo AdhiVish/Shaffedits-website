@@ -4,7 +4,7 @@ import { GlowButton } from "../ui/GlowButton";
 import { ArrowButton } from "../ui/ArrowButton";
 import logoWhiteSmall from "@/assets/logo-white-1600.webp";
 import { EASE, MaskedLine, markReturning, wait } from "./Hero";
-import { ReelStrip, Viewfinder, logoMask } from "./HeroLogoReel";
+import { HeroLens } from "./HeroLens";
 import "@/styles/phone-hero.css";
 
 /** True when the browser can tie CSS animations to the scroll position. */
@@ -58,44 +58,44 @@ export function PhoneHero() {
           style={{ background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(255,255,255,0.08), transparent 70%)" }}
         />
 
-        {/* logo: client work runs through the letters (low, by the buttons), then it
-            glides to the centre, turns solid white and rises */}
+        {/* logo: dim and low, glides to the centre as solid white, then rises */}
         <div
           aria-hidden
           className="ph-scrub ph-logo-move pointer-events-none absolute inset-0 flex items-center justify-center"
           style={{ "--drop": `${drop}px` } as CSSProperties}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
-            className="relative w-[92vw] select-none"
-          >
-            <img src={logoWhiteSmall} alt="" draggable={false} decoding="async" className="ph-scrub ph-logo-fade block h-auto w-full" />
-            <div className="ph-scrub ph-reel-fade absolute inset-0 overflow-hidden" style={logoMask(logoWhiteSmall)}>
-              <ReelStrip />
-            </div>
-          </motion.div>
-        </div>
-
-        {/* camera viewfinder frame */}
-        <motion.div
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: wait(2.2) }}
-          className="pointer-events-none absolute inset-0"
-        >
-          <div className="ph-scrub ph-vf absolute inset-0">
-            <Viewfinder />
+          <div className="ph-scrub ph-logo-fade">
+            <motion.img
+              src={logoWhiteSmall}
+              alt=""
+              draggable={false}
+              decoding="async"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
+              className="w-[92vw] select-none"
+            />
           </div>
-        </motion.div>
+        </div>
 
         {/* edge shading: fades so the rising logo reads as solid white */}
         <div
           aria-hidden
           className="ph-scrub ph-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.75)_100%)]"
         />
+
+        {/* the loupe: the only window onto the work; fades as you scroll */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: wait(2.4) }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <div className="ph-scrub ph-lens absolute inset-0">
+            <HeroLens />
+          </div>
+        </motion.div>
 
         <div className="ph-scrub ph-head relative z-10 mx-auto max-w-6xl text-center">
           <div className="ph-scrub ph-head-scale">

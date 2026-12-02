@@ -338,17 +338,50 @@ html.lenis-smooth { scroll-behavior: auto !important; }
   /* film grain / sheen are already off on phones (see above) */
 }
 
-/* ---------- hero: work running through the logo (HeroLogoReel.tsx) ---------- */
-.logo-reel {
-  animation: logo-reel 70s linear infinite;
-  will-change: transform;
+/* ---------- hero loupe (HeroLens.tsx) ----------
+   The lens drifts along a slow path; the wall inside moves the exact opposite
+   way so the work stays pinned to the screen. translate only = compositor only. */
+.hero-lens {
+  --lens: 300px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--lens);
+  height: var(--lens);
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+  animation: lens-path 26s ease-in-out infinite;
+  will-change: translate;
 }
-@keyframes logo-reel {
-  to { transform: translate3d(-50%, 0, 0); }
+.hero-lens-wall {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100svh;
+  animation: lens-path-inv 26s ease-in-out infinite;
+  will-change: translate;
 }
-/* viewfinder REC dot */
-.vf-rec { animation: vf-rec 1.2s steps(1, end) infinite; }
-@keyframes vf-rec { 50% { opacity: 0; } }
+.lens-manual { animation: none !important; }
+@keyframes lens-path {
+  0%, 100% { translate: calc(72vw - var(--lens) / 2) calc(62svh - var(--lens) / 2); }
+  25%      { translate: calc(26vw - var(--lens) / 2) calc(68svh - var(--lens) / 2); }
+  50%      { translate: calc(22vw - var(--lens) / 2) calc(34svh - var(--lens) / 2); }
+  75%      { translate: calc(74vw - var(--lens) / 2) calc(30svh - var(--lens) / 2); }
+}
+@keyframes lens-path-inv {
+  0%, 100% { translate: calc(var(--lens) / 2 - 72vw) calc(var(--lens) / 2 - 62svh); }
+  25%      { translate: calc(var(--lens) / 2 - 26vw) calc(var(--lens) / 2 - 68svh); }
+  50%      { translate: calc(var(--lens) / 2 - 22vw) calc(var(--lens) / 2 - 34svh); }
+  75%      { translate: calc(var(--lens) / 2 - 74vw) calc(var(--lens) / 2 - 30svh); }
+}
+@media (max-width: 767px) {
+  .hero-lens { --lens: 170px; box-shadow: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .logo-reel, .vf-rec { animation: none; }
+  .hero-lens, .hero-lens-wall { animation: none; translate: none; }
+  .hero-lens { left: calc(70vw - var(--lens) / 2); top: calc(60svh - var(--lens) / 2); }
+  .hero-lens-wall { left: calc(var(--lens) / 2 - 70vw); top: calc(var(--lens) / 2 - 60svh); }
 }

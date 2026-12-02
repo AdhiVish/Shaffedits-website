@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { PhoneHero, supportsScrollTimeline } from "./PhoneHero";
-import { ReelStrip, Viewfinder, logoMask } from "./HeroLogoReel";
+import { HeroLens } from "./HeroLens";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
@@ -84,19 +84,13 @@ function DesktopHero() {
   // The dimmed Shaffedits logo behind the hero sits low, level with the Book a Call / View Our Work row.
   // It brightens and glides back to the centre while the words fade out, and only once they're
   // gone does it rise, carrying on up as the next section arrives.
-  // The logo starts as a window onto the work (the reel shows through its letters, see HeroLogoReel);
-  // as the words fade, the reel fades and the logo fills solid white.
-  const whiteOpacity = useTransform(p, [0, 0.38], [0.08, 1]);
-  // starts half-strength so the tagline and buttons on top stay easy to read
-  const reelOpacity = useTransform(p, [0, 0.3], [0.5, 0]);
-  // the viewfinder frame pulls away as you scroll
-  const vfOpacity = useTransform(p, [0, 0.25], [1, 0]);
-  const vfScale = useTransform(p, [0, 0.3], [1, 1.08]);
+  const logoOpacity = useTransform(p, [0, 0.38], [0.07, 1]);
   // px from the screen centre down to the CTA row (measured below), and the screen height
   const [drop, setDrop] = useState({ y: 0, h: typeof window === "undefined" ? 900 : window.innerHeight });
   const logoY = useTransform(p, [0, 0.38, 1], [drop.y, 0, -0.24 * drop.h]);
   const logoScale = useTransform(p, [0, 0.4, 1], [1, 1.06, 1.12]);
   const vignette = useTransform(p, [0.05, 0.35], [1, 0]);
+  const lensOpacity = useTransform(p, [0, 0.22], [1, 0]);
 
   // Measure how far below the screen centre the CTA row sits (before any scroll transforms).
   useEffect(() => {
@@ -200,46 +194,22 @@ function DesktopHero() {
           />
         </div>
 
-        {/* Shaffedits logo: client work runs through the letters, then it turns solid white and rises */}
+        {/* Dimmed Shaffedits logo in the background */}
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          style={{ y: logoY, scale: logoScale, willChange: "transform" }}
+          style={{ y: logoY, scale: logoScale, opacity: logoOpacity, willChange: "transform, opacity" }}
         >
-          <motion.div
+          <motion.img
+            src={phone ? logoWhiteSmall : logoWhite}
+            alt=""
+            draggable={false}
+            decoding="async"
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
-            className="relative w-[92vw] max-w-[1500px] select-none md:w-[78vw]"
-          >
-            <motion.img
-              src={phone ? logoWhiteSmall : logoWhite}
-              alt=""
-              draggable={false}
-              decoding="async"
-              style={{ opacity: whiteOpacity, willChange: "opacity" }}
-              className="block h-auto w-full"
-            />
-            <motion.div
-              className="absolute inset-0 overflow-hidden"
-              style={{ ...logoMask(phone ? logoWhiteSmall : logoWhite), opacity: reelOpacity, willChange: "opacity" }}
-            >
-              <ReelStrip />
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* camera viewfinder frame */}
-        <motion.div
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: wait(2.2) }}
-          className="pointer-events-none absolute inset-0"
-        >
-          <motion.div className="absolute inset-0" style={{ opacity: vfOpacity, scale: vfScale, willChange: "transform, opacity" }}>
-            <Viewfinder />
-          </motion.div>
+            className="w-[92vw] max-w-[1500px] select-none md:w-[78vw]"
+          />
         </motion.div>
 
         {/* edge shading: fades out as you scroll so the rising logo reads as solid white */}
@@ -248,6 +218,19 @@ function DesktopHero() {
           style={{ opacity: vignette, willChange: "opacity" }}
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.75)_100%)]"
         />
+
+        {/* the loupe: the only window onto the work; shrinks away as you scroll */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: wait(2.4) }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <motion.div className="absolute inset-0" style={{ opacity: lensOpacity, willChange: "opacity" }}>
+            <HeroLens />
+          </motion.div>
+        </motion.div>
 
         <motion.div
           style={phone ? { opacity: headOpacity, willChange: "opacity" } : { scale: headScale, opacity: headOpacity }}
