@@ -332,11 +332,23 @@ html.lenis-smooth { scroll-behavior: auto !important; }
   /* big blurred halos behind buttons */
   .glow-halo { display: none; }
 
-  /* hero cards: one light shadow instead of three large ones, no blur filter */
-  .hero-card { box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(38, 65, 255, 0.28) !important; filter: none !important; }
-
   /* What We Do: the shine that sweeps each card on a loop */
   .svc-shine::before { animation: none; opacity: 0; }
 
   /* film grain / sheen are already off on phones (see above) */
+}
+
+/* ---------- hero: work running through the logo (HeroLogoReel.tsx) ---------- */
+.logo-reel {
+  animation: logo-reel 70s linear infinite;
+  will-change: transform;
+}
+@keyframes logo-reel {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+/* viewfinder REC dot */
+.vf-rec { animation: vf-rec 1.2s steps(1, end) infinite; }
+@keyframes vf-rec { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-reel, .vf-rec { animation: none; }
 }

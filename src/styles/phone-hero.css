@@ -49,7 +49,7 @@
  * centre turning solid white by p 0.38, then rises to -24vh by p 1.
  */
 .ph-logo-fade { animation-name: ph-logo-fade; animation-range: 0 26.6vh; }
-@keyframes ph-logo-fade { from { opacity: 0.07; } to { opacity: 1; } }
+@keyframes ph-logo-fade { from { opacity: 0.08; } to { opacity: 1; } }
 .ph-logo-move { animation-name: ph-logo-move; animation-range: 0 70vh; }
 @keyframes ph-logo-move {
   0%   { translate: 0 var(--drop, 0px); scale: 1; }
@@ -57,11 +57,15 @@
   100% { translate: 0 -24vh; scale: 1.12; }
 }
 
-/* cards are flung out toward the viewer over p 0 → 0.7 (each sets --fx/--fy/--spin) */
-.ph-card { animation-name: ph-card; animation-range: 0 49vh; }
-@keyframes ph-card {
-  from { translate: 0 0; scale: 1; rotate: 0deg; }
-  to   { translate: var(--fx) var(--fy); scale: 2.4; rotate: var(--spin); }
+/* the work reel inside the logo fades over p 0 → 0.3 */
+.ph-reel-fade { animation-name: ph-reel-fade; animation-range: 0 21vh; }
+@keyframes ph-reel-fade { from { opacity: 0.5; } to { opacity: 0; } }
+
+/* viewfinder frame pulls away over p 0 → 0.3 */
+.ph-vf { animation-name: ph-vf; animation-range: 0 21vh; }
+@keyframes ph-vf {
+  from { opacity: 1; scale: 1; }
+  to   { opacity: 0; scale: 1.08; }
 }
 
 @media (prefers-reduced-motion: reduce) {

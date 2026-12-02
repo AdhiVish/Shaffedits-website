@@ -3,7 +3,8 @@ import { motion, useMotionValue } from "motion/react";
 import { GlowButton } from "../ui/GlowButton";
 import { ArrowButton } from "../ui/ArrowButton";
 import logoWhiteSmall from "@/assets/logo-white-1600.webp";
-import { CARDS, EASE, MaskedLine, base, markReturning, wait } from "./Hero";
+import { EASE, MaskedLine, markReturning, wait } from "./Hero";
+import { ReelStrip, Viewfinder, logoMask } from "./HeroLogoReel";
 import "@/styles/phone-hero.css";
 
 /** True when the browser can tie CSS animations to the scroll position. */
@@ -57,50 +58,38 @@ export function PhoneHero() {
           style={{ background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(255,255,255,0.08), transparent 70%)" }}
         />
 
-        {/* logo: dim and low, glides to the centre as solid white, then rises */}
+        {/* logo: client work runs through the letters (low, by the buttons), then it
+            glides to the centre, turns solid white and rises */}
         <div
           aria-hidden
           className="ph-scrub ph-logo-move pointer-events-none absolute inset-0 flex items-center justify-center"
           style={{ "--drop": `${drop}px` } as CSSProperties}
         >
-          <div className="ph-scrub ph-logo-fade">
-            <motion.img
-              src={logoWhiteSmall}
-              alt=""
-              draggable={false}
-              decoding="async"
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
-              className="w-[92vw] select-none"
-            />
-          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
+            className="relative w-[92vw] select-none"
+          >
+            <img src={logoWhiteSmall} alt="" draggable={false} decoding="async" className="ph-scrub ph-logo-fade block h-auto w-full" />
+            <div className="ph-scrub ph-reel-fade absolute inset-0 overflow-hidden" style={logoMask(logoWhiteSmall)}>
+              <ReelStrip />
+            </div>
+          </motion.div>
         </div>
 
-        {CARDS.filter((c) => !c.desktopOnly).map((c, i) => (
-          <div
-            key={c.src}
-            aria-hidden
-            className={`pointer-events-none absolute ${c.pos} ${c.w} opacity-45`}
-            style={{ transform: `rotate(${c.rot}deg)` }}
-          >
-            <div
-              className="ph-scrub ph-card"
-              style={{ "--fx": `${c.fx * 42}vw`, "--fy": `${c.fy * 38}vh`, "--spin": `${c.fx * 50}deg` } as CSSProperties}
-            >
-              <motion.img
-                src={`${base}showcase/${c.src}.webp`}
-                alt=""
-                draggable={false}
-                decoding="async"
-                initial={{ opacity: 0, scale: 0.4, y: 120, rotate: c.fx * -40 }}
-                animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 90, damping: 14, delay: wait(1.3) + i * 0.08 }}
-                className="hero-card block h-auto w-full rounded-xl"
-              />
-            </div>
+        {/* camera viewfinder frame */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: wait(2.2) }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <div className="ph-scrub ph-vf absolute inset-0">
+            <Viewfinder />
           </div>
-        ))}
+        </motion.div>
 
         {/* edge shading: fades so the rising logo reads as solid white */}
         <div

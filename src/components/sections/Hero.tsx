@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { PhoneHero, supportsScrollTimeline } from "./PhoneHero";
+import { ReelStrip, Viewfinder, logoMask } from "./HeroLogoReel";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
@@ -24,78 +25,6 @@ export const markReturning = () => {
   const home = base.replace(/\/$/, "");
   if (window.location.pathname.replace(/\/$/, "") !== home) returning = true;
 };
-
-type Card = {
-  src: string;
-  pos: string;
-  w: string;
-  rot: number;
-  /** parallax depth: higher = moves more with cursor */
-  depth: number;
-  /** direction the card is flung when you scroll: -1 left/up, 1 right/down */
-  fx: number;
-  fy: number;
-  far?: boolean;
-  desktopOnly?: boolean;
-};
-
-export const CARDS: Card[] = [
-  { src: "h01", pos: "left-[-2%] top-[9%]", w: "w-[26vw] md:w-[11vw]", rot: -7, depth: 34, fx: -1, fy: -1 },
-  { src: "h05", pos: "left-[2%] top-[39%]", w: "w-[24vw] md:w-[10vw]", rot: 4, depth: 52, fx: -1.3, fy: 0, desktopOnly: true },
-  { src: "h06", pos: "left-[7%] top-[66%]", w: "w-[26vw] md:w-[11vw]", rot: -4, depth: 40, fx: -1, fy: 1 },
-  { src: "h02", pos: "right-[-2%] top-[10%]", w: "w-[26vw] md:w-[11vw]", rot: 6, depth: 36, fx: 1, fy: -1 },
-  { src: "h08", pos: "right-[3%] top-[40%]", w: "w-[24vw] md:w-[10vw]", rot: -5, depth: 54, fx: 1.3, fy: 0, desktopOnly: true },
-  { src: "h07", pos: "right-[8%] top-[66%]", w: "w-[26vw] md:w-[11vw]", rot: 5, depth: 42, fx: 1, fy: 1 },
-  { src: "h03", pos: "left-[16%] top-[8%]", w: "md:w-[7vw]", rot: 8, depth: 14, fx: -0.6, fy: -1.4, far: true, desktopOnly: true },
-  { src: "h10", pos: "left-[22%] top-[80%]", w: "md:w-[8vw]", rot: -6, depth: 16, fx: -0.6, fy: 1.4, far: true, desktopOnly: true },
-  { src: "h04", pos: "right-[16%] top-[7%]", w: "md:w-[8vw]", rot: -7, depth: 14, fx: 0.6, fy: -1.4, far: true, desktopOnly: true },
-  { src: "h09", pos: "right-[22%] top-[80%]", w: "md:w-[7vw]", rot: 6, depth: 16, fx: 0.6, fy: 1.4, far: true, desktopOnly: true },
-];
-
-function FloatingCard({ card, index, progress }: { card: Card; index: number; progress: MotionValue<number> }) {
-  // Phones: no endless bobbing (it repaints every frame), the cards just sit still.
-  const phone = useIsPhone();
-  // On scroll the cards get flung out of the frame toward the viewer.
-  const x = useTransform(progress, [0, 0.7], ["0vw", `${card.fx * 42}vw`]);
-  const y = useTransform(progress, [0, 0.7], ["0vh", `${card.fy * 38}vh`]);
-  const scale = useTransform(progress, [0, 0.7], [1, card.far ? 1.6 : 2.4]);
-  const spin = useTransform(progress, [0, 0.7], [0, card.fx * 50]);
-  return (
-    <div
-      aria-hidden
-      className={`pointer-events-none absolute ${card.pos} ${card.w} ${card.desktopOnly ? "hidden md:block" : ""} ${
-        card.far ? "" : "opacity-45 md:opacity-100"
-      }`}
-      style={{
-        transform: `translate3d(calc(var(--px, 0) * ${card.depth}px), calc(var(--py, 0) * ${card.depth}px), 0) rotate(${card.rot}deg)`,
-      }}
-    >
-      <motion.div style={{ x, y, scale, rotate: spin, willChange: "transform" }}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.4, y: 120, rotate: card.fx * -40 }}
-          animate={{ opacity: card.far ? 0.5 : 1, scale: 1, y: 0, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 90, damping: 14, delay: wait(1.3) + index * 0.08 }}
-        >
-          <motion.img
-            src={`${base}showcase/${card.src}.webp`}
-            alt=""
-            draggable={false}
-            decoding="async"
-            className="hero-card block h-auto w-full rounded-xl"
-            style={{
-              boxShadow: `0 40px 70px -24px rgba(0,0,0,0.9), 0 0 0 1px ${
-                card.far ? "rgba(255,255,255,0.08)" : "rgba(38,65,255,0.28)"
-              }, 0 0 40px -8px rgba(38,65,255,${card.far ? 0.05 : 0.16})`,
-              filter: card.far ? "blur(1.5px) saturate(0.8)" : undefined,
-            }}
-            animate={phone ? undefined : { y: [0, -14, 0], rotate: [0, card.fx * 2, 0] }}
-            transition={{ duration: 6 + (index % 4), repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
-          />
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-}
 
 /** One headline line whose words rise out from behind a mask. */
 export function MaskedLine({
@@ -155,7 +84,14 @@ function DesktopHero() {
   // The dimmed Shaffedits logo behind the hero sits low, level with the Book a Call / View Our Work row.
   // It brightens and glides back to the centre while the words fade out, and only once they're
   // gone does it rise, carrying on up as the next section arrives.
-  const logoOpacity = useTransform(p, [0, 0.38], [0.07, 1]);
+  // The logo starts as a window onto the work (the reel shows through its letters, see HeroLogoReel);
+  // as the words fade, the reel fades and the logo fills solid white.
+  const whiteOpacity = useTransform(p, [0, 0.38], [0.08, 1]);
+  // starts half-strength so the tagline and buttons on top stay easy to read
+  const reelOpacity = useTransform(p, [0, 0.3], [0.5, 0]);
+  // the viewfinder frame pulls away as you scroll
+  const vfOpacity = useTransform(p, [0, 0.25], [1, 0]);
+  const vfScale = useTransform(p, [0, 0.3], [1, 1.08]);
   // px from the screen centre down to the CTA row (measured below), and the screen height
   const [drop, setDrop] = useState({ y: 0, h: typeof window === "undefined" ? 900 : window.innerHeight });
   const logoY = useTransform(p, [0, 0.38, 1], [drop.y, 0, -0.24 * drop.h]);
@@ -264,27 +200,47 @@ function DesktopHero() {
           />
         </div>
 
-        {/* Dimmed Shaffedits logo in the background */}
+        {/* Shaffedits logo: client work runs through the letters, then it turns solid white and rises */}
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          style={{ y: logoY, scale: logoScale, opacity: logoOpacity, willChange: "transform, opacity" }}
+          style={{ y: logoY, scale: logoScale, willChange: "transform" }}
         >
-          <motion.img
-            src={phone ? logoWhiteSmall : logoWhite}
-            alt=""
-            draggable={false}
-            decoding="async"
+          <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.6, delay: wait(1), ease: EASE }}
-            className="w-[92vw] max-w-[1500px] select-none md:w-[78vw]"
-          />
+            className="relative w-[92vw] max-w-[1500px] select-none md:w-[78vw]"
+          >
+            <motion.img
+              src={phone ? logoWhiteSmall : logoWhite}
+              alt=""
+              draggable={false}
+              decoding="async"
+              style={{ opacity: whiteOpacity, willChange: "opacity" }}
+              className="block h-auto w-full"
+            />
+            <motion.div
+              className="absolute inset-0 overflow-hidden"
+              style={{ ...logoMask(phone ? logoWhiteSmall : logoWhite), opacity: reelOpacity, willChange: "opacity" }}
+            >
+              <ReelStrip />
+            </motion.div>
+          </motion.div>
         </motion.div>
 
-        {CARDS.map((c, i) => (
-          <FloatingCard key={c.src} card={c} index={i} progress={p} />
-        ))}
+        {/* camera viewfinder frame */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: wait(2.2) }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <motion.div className="absolute inset-0" style={{ opacity: vfOpacity, scale: vfScale, willChange: "transform, opacity" }}>
+            <Viewfinder />
+          </motion.div>
+        </motion.div>
 
         {/* edge shading: fades out as you scroll so the rising logo reads as solid white */}
         <motion.div
