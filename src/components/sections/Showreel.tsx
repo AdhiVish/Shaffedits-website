@@ -166,7 +166,7 @@ function Player({ v, onClose }: { v: Video; onClose: () => void }) {
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 md:p-10"
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/95 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-10"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -180,7 +180,7 @@ function Player({ v, onClose }: { v: Video; onClose: () => void }) {
         type="button"
         onClick={onClose}
         aria-label="Close video"
-        className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/80 transition-colors hover:bg-white hover:text-black md:right-8 md:top-8"
+        className="mb-3 grid h-11 w-11 shrink-0 place-items-center self-end rounded-full border border-white/25 bg-black/60 text-white transition-colors hover:bg-white hover:text-black md:absolute md:right-8 md:top-8 md:mb-0"
       >
         <X className="h-5 w-5" />
       </button>
@@ -190,12 +190,12 @@ function Player({ v, onClose }: { v: Video; onClose: () => void }) {
         exit={{ scale: 0.95, opacity: 0 }}
         transition={{ duration: 0.5, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-full flex-col items-center"
+        className="relative flex min-h-0 max-h-full flex-col items-center"
       >
         {v.src ? (
-          <video src={v.src} poster={v.poster} controls autoPlay playsInline className="max-h-[80vh] max-w-full rounded-2xl bg-black" />
+          <video src={v.src} poster={v.poster} controls autoPlay playsInline className="max-h-[calc(100svh-10rem)] max-w-full rounded-2xl bg-black md:max-h-[80vh]" />
         ) : (
-          <div className="grid aspect-[9/16] h-[70vh] max-w-full place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_30%_15%,#1d2240_0%,#0b0b0b_70%)] text-center text-white/40">
+          <div className="grid aspect-[9/16] h-[min(70vh,calc(100svh-10rem))] max-w-full place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_30%_15%,#1d2240_0%,#0b0b0b_70%)] text-center text-white/40">
             <div>
               <Film className="mx-auto h-10 w-10" strokeWidth={1.3} />
               <p className="mt-4 text-xs uppercase tracking-[0.35em]">Video coming soon</p>
