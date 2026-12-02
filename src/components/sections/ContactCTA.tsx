@@ -82,11 +82,11 @@ export function ContactCTA() {
           transition={{ duration: 0.7 }}
           className="md:col-span-5"
         >
-          <p className="mb-6 text-xs font-medium uppercase tracking-[0.4em] text-white/50">
+          <p className="mb-6 text-xs font-medium uppercase tracking-[0.4em] text-[#2641FF]">
             Contact / 06
           </p>
           <h2 className="font-display text-[clamp(2.25rem,5.5vw,4.5rem)] font-black leading-[0.95] tracking-tight">
-            Ready to build something <span className="italic font-light text-white/60">remarkable</span>?
+            Ready to build something <span className="chrome-text italic font-light pr-[0.08em]">remarkable</span>?
           </h2>
           <p className="mt-6 text-lg text-white/70">
             Your brand deserves impact. Let's create work that people remember and
@@ -105,7 +105,7 @@ export function ContactCTA() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:bg-white hover:text-black"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#2641FF]/50 text-white/80 transition-colors hover:border-[#2641FF] hover:bg-[#2641FF] hover:text-[#AEFF00]"
               >
                 <Icon className="h-4 w-4" />
               </a>
@@ -191,12 +191,12 @@ export function ContactCTA() {
           {errors.consent?.message && <p className="mt-2 text-xs text-red-300">{errors.consent.message}</p>}
 
           <div className="mt-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-            <GlowButton type="submit" disabled={state === "sending"} tone="onDark">
+            <GlowButton type="submit" disabled={state === "sending"} tone="lime">
               {state === "sending" ? "Sending…" : "Book a call"}
             </GlowButton>
             {state === "success" && (
               <p role="status" className="flex items-center gap-2 text-sm text-white">
-                <CheckCircle2 className="h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4 text-[#AEFF00]" />
                 Thanks — we'll be in touch within one business day.
               </p>
             )}
@@ -224,7 +224,7 @@ export function ContactCTA() {
 }
 
 const inputCls =
-  "w-full border-b border-white/20 bg-transparent px-0 py-3 text-white placeholder:text-white/30 focus:border-white focus:outline-none";
+  "w-full border-b border-white/20 bg-transparent px-0 py-3 text-white placeholder:text-white/30 focus:border-[#2641FF] focus:outline-none";
 
 function Field({
   label,
@@ -239,7 +239,7 @@ function Field({
 }) {
   return (
     <label className={`flex flex-col gap-2 ${className ?? ""}`}>
-      <span className="text-xs font-medium uppercase tracking-[0.25em] text-white/50">{label}</span>
+      <span className="text-xs font-medium uppercase tracking-[0.25em] text-[#2641FF]">{label}</span>
       {children}
       {error && <span className="text-xs text-red-300">{error}</span>}
     </label>
