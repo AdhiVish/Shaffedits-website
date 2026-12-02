@@ -190,7 +190,7 @@ html.lenis-smooth { scroll-behavior: auto !important; }
 }
 
 .phone-input:focus {
-  border-bottom: 1px solid #ffffff !important;
+  border-bottom: 1px solid #2641FF !important;
 }
 
 .phone-input.invalid-number {
