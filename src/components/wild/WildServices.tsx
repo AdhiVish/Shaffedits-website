@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { services } from "@/data/services";
 import { VelocityMarquee } from "./VelocityMarquee";
 import { useIsPhone } from "@/lib/usePhone";
+import { supportsScrollTimeline } from "@/components/sections/PhoneHero";
 
 const base = import.meta.env.BASE_URL;
 
@@ -236,9 +237,15 @@ export function WildServices() {
 
 /** Two big crossing bands of services that react to scroll speed. */
 export function ServiceBands() {
+  // Phone hero (CSS scroll timeline): pull the strips up over the hero's empty
+  // lower half, so they slide in right under the rising logo (no grey gap).
+  const tuck = useIsPhone() && supportsScrollTimeline();
   const words = ["Branding", "Content", "Social", "Meta Ads", "Websites", "Technical", "Animation", "Strategy"];
   return (
-    <section aria-hidden className="relative overflow-hidden bg-black py-20 md:py-28">
+    <section
+      aria-hidden
+      className={`relative overflow-hidden bg-black md:py-28 ${tuck ? "z-10 -mt-[58vh] pb-20 pt-8" : "py-20"}`}
+    >
       <div className="-rotate-[4deg] scale-110 chrome-bg py-3 text-black">
         <VelocityMarquee baseVelocity={2.2}>
           {words.map((w) => (

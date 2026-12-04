@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { motion, useInView } from "motion/react";
-import { Instagram, ArrowUpRight } from "lucide-react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import { Instagram, ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { GlowButton } from "@/components/ui/GlowButton";
 
 const INSTAGRAM_URL = "https://www.instagram.com/shaffedits/";
@@ -95,6 +96,84 @@ function useFanSize() {
   return s;
 }
 
+/** Full-screen photo viewer (phones: tap a picked card again). Swipe or arrows for next/previous. */
+function PhotoViewer({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
+  const post = posts[index];
+  const startX = useRef<number | null>(null);
+  useEffect(() => {
+    const lenis = window.__lenis;
+    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      lenis?.start();
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", key);
+    };
+  }, [onClose, onStep]);
+
+  const arrow =
+    "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/25 bg-black/60 text-white transition-colors hover:bg-white hover:text-black";
+
+  return createPortal(
+    <motion.div
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] md:p-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      onClick={onClose}
+      onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (startX.current === null) return;
+        const dx = e.changedTouches[0].clientX - startX.current;
+        startX.current = null;
+        if (Math.abs(dx) > 50) onStep(dx < 0 ? 1 : -1);
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={post.alt}
+    >
+      <button type="button" onClick={onClose} aria-label="Close photo" className={`${arrow} mb-3 self-end md:absolute md:right-8 md:top-8 md:mb-0`}>
+        <X className="h-5 w-5" />
+      </button>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.img
+          key={index}
+          src={post.image}
+          alt={post.alt}
+          draggable={false}
+          initial={{ scale: 0.92, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.96, opacity: 0 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          onClick={(e) => e.stopPropagation()}
+          className="min-h-0 max-h-[calc(100svh-9rem)] max-w-full select-none rounded-2xl object-contain md:max-h-[80vh]"
+          style={post.contain ? { background: post.contain } : undefined}
+        />
+      </AnimatePresence>
+      <div className="mt-4 flex items-center gap-6" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={() => onStep(-1)} aria-label="Previous photo" className={arrow}>
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <span className="text-[10px] uppercase tracking-[0.35em] text-white/50">
+          {String(index + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}
+        </span>
+        <button type="button" onClick={() => onStep(1)} aria-label="Next photo" className={arrow}>
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+    </motion.div>,
+    document.body,
+  );
+}
+
 export function Socials() {
   const { W, step, tilt } = useFanSize();
   const fanRef = useRef<HTMLUListElement>(null);
@@ -120,6 +199,13 @@ export function Socials() {
   const [hovered, setPicked] = useState<number | null>(null);
   const picked = hovered;
   useTouchPick(fanRef, still, setPicked);
+  // Full-screen photo (phones: tap the picked card again).
+  const [viewing, setViewing] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setViewing(null), []);
+  const stepViewer = useCallback(
+    (d: number) => setViewing((v) => (v === null ? v : (v + d + posts.length) % posts.length)),
+    [],
+  );
 
   const H = Math.round(W * RATIO);
   const mid = (posts.length - 1) / 2;
@@ -193,7 +279,7 @@ export function Socials() {
                   : { duration: 0.9, delay: Math.abs(k) * 0.06, ease: EASE }
               }
               onMouseEnter={still ? undefined : () => setPicked(i)}
-              onClick={still ? () => setPicked(picked === i ? null : i) : undefined}
+              onClick={still ? () => (picked === i && post.image ? setViewing(i) : setPicked(i)) : undefined}
             >
               <div
                 className={`relative h-full w-full overflow-hidden border bg-[#0d0d0d] transition-[border-color,box-shadow,filter] duration-300 ${
@@ -238,6 +324,10 @@ export function Socials() {
           Follow us on Instagram
         </GlowButton>
       </div>
+
+      <AnimatePresence>
+        {viewing !== null && <PhotoViewer index={viewing} onClose={closeViewer} onStep={stepViewer} />}
+      </AnimatePresence>
     </section>
   );
 }
