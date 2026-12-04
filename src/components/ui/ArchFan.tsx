@@ -2,38 +2,32 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { Instagram, ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { GlowButton } from "@/components/ui/GlowButton";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-const INSTAGRAM_URL = "https://www.instagram.com/shaffedits/";
+/** One photo in the fan. `contain` shows it whole on that background colour instead of cropping it. */
+export type FanPhoto = { src: string; alt: string; contain?: string };
 
-const base = import.meta.env.BASE_URL;
-
-// Seven photo cards, fanned out like a hand of cards (files in public/socials/).
-// The middle card (post-4) is the Shaffedits poster; `contain` shows it whole
-// on a matching light background instead of cropping its logo.
-const posts: { image?: string; alt: string; contain?: string }[] = [
-  { image: `${base}socials/post-1.webp`, alt: "Cloud Apparels shirt mockup" },
-  { image: `${base}socials/post-2.webp`, alt: "Cricketeria app icon mockup" },
-  { image: `${base}socials/post-3.webp`, alt: "Behind the scenes at a Shaffedits shoot" },
-  { image: `${base}socials/post-4.webp`, alt: "Shaffedits — built on ideas, driven by creativity", contain: "#f9f9f9" },
-  { image: `${base}socials/post-5.webp`, alt: "Phone in hand showing our work" },
-  { image: `${base}socials/post-6.webp`, alt: "JR Dental Clinic ID card mockup" },
-  { image: `${base}socials/post-7.webp`, alt: "Lspace phone mockup" },
-];
-
-// Card height / width — tall, phone-story shaped cards like an Instagram reel.
-const RATIO = 1.7;
 const EASE = [0.22, 1, 0.36, 1] as const;
 /** Phones and other touch screens: no hover, so cards are picked with a tap / finger slide. */
-const STILL_QUERY = "(max-width: 767px), (hover: none)";
+export const STILL_QUERY = "(max-width: 767px), (hover: none)";
+
+export function useStill() {
+  const [still, setStill] = useState(() => window.matchMedia(STILL_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(STILL_QUERY);
+    const on = () => setStill(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return still;
+}
 
 /**
  * Touch screens have no hover, so the "pick" is done with a finger instead:
  * tap a card to pick it, or slide a finger sideways across the hand (vertical
  * swipes still scroll the page). Tapping outside the hand puts the card back.
  */
-function useTouchPick(
+export function useTouchPick(
   ref: RefObject<HTMLElement | null>,
   enabled: boolean,
   setPicked: (i: number | null) => void,
@@ -71,7 +65,7 @@ function useTouchPick(
 }
 
 /** Card width and spacing that keep the whole fan well inside the screen edges. */
-function useFanSize() {
+function useFanSize(n: number, ratio: number, maxW: number) {
   const calc = () => {
     const vw = window.innerWidth;
     const phone = vw < 640;
@@ -81,10 +75,9 @@ function useFanSize() {
     const tilt = phone ? 4 : 6; // degrees per step out from the middle
     // Outer cards pivot at their bottom centre, so a tilted card reaches out by
     // half its width plus its height x sin(tilt). Total fan width in card widths:
-    const n = posts.length;
-    const outer = (3 * tilt * Math.PI) / 180; // tilt of the outermost card
-    const span = (n - 1) * step + Math.cos(outer) + 2 * RATIO * Math.sin(outer);
-    const W = Math.round(Math.min(230, Math.max(64, room / span)));
+    const outer = (((n - 1) / 2) * tilt * Math.PI) / 180;
+    const span = (n - 1) * step + Math.cos(outer) + 2 * ratio * Math.sin(outer);
+    const W = Math.round(Math.min(maxW, Math.max(64, room / span)));
     return { W, step, tilt };
   };
   const [s, setS] = useState(calc);
@@ -92,13 +85,24 @@ function useFanSize() {
     const on = () => setS(calc());
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n, ratio, maxW]);
   return s;
 }
 
-/** Full-screen photo viewer (phones: tap a picked card again). Swipe or arrows for next/previous. */
-function PhotoViewer({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
-  const post = posts[index];
+/** Full-screen photo viewer. Swipe or arrows for next/previous. */
+export function PhotoViewer({
+  photos,
+  index,
+  onClose,
+  onStep,
+}: {
+  photos: FanPhoto[];
+  index: number;
+  onClose: () => void;
+  onStep: (d: number) => void;
+}) {
+  const post = photos[index];
   const startX = useRef<number | null>(null);
   useEffect(() => {
     const lenis = window.__lenis;
@@ -146,7 +150,7 @@ function PhotoViewer({ index, onClose, onStep }: { index: number; onClose: () =>
       <AnimatePresence mode="wait" initial={false}>
         <motion.img
           key={index}
-          src={post.image}
+          src={post.src}
           alt={post.alt}
           draggable={false}
           initial={{ scale: 0.92, opacity: 0 }}
@@ -163,7 +167,7 @@ function PhotoViewer({ index, onClose, onStep }: { index: number; onClose: () =>
           <ChevronLeft className="h-5 w-5" />
         </button>
         <span className="text-[10px] uppercase tracking-[0.35em] text-white/50">
-          {String(index + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}
+          {String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}
         </span>
         <button type="button" onClick={() => onStep(1)} aria-label="Next photo" className={arrow}>
           <ChevronRight className="h-5 w-5" />
@@ -174,20 +178,34 @@ function PhotoViewer({ index, onClose, onStep }: { index: number; onClose: () =>
   );
 }
 
-export function Socials() {
-  const { W, step, tilt } = useFanSize();
+/**
+ * Photos fanned out in an arch like a hand of cards. Desktop: hover picks a card
+ * out, click opens it full screen. Touch: tap / slide to pick, tap again to open.
+ * The fan deals itself out when it scrolls into view (or as soon as it mounts, if
+ * it's already on screen).
+ */
+export function ArchFan({
+  photos,
+  ratio = 1.7,
+  maxW = 230,
+  label,
+  caption = false,
+  className = "",
+}: {
+  photos: FanPhoto[];
+  /** card height / width */
+  ratio?: number;
+  maxW?: number;
+  label: string;
+  /** show "Client · piece" under the fan for the picked card */
+  caption?: boolean;
+  className?: string;
+}) {
+  const n = photos.length;
+  const { W, step, tilt } = useFanSize(n, ratio, maxW);
   const fanRef = useRef<HTMLUListElement>(null);
-  // Phones get the fan as a still picture: no opening animation and no pick-out.
-  const [still, setStill] = useState(() => window.matchMedia(STILL_QUERY).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(STILL_QUERY);
-    const on = () => setStill(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  // The fan opens once it scrolls into view.
-  const inView = useInView(fanRef, { once: true, amount: 0.25 });
-  const open = inView;
+  const still = useStill();
+  const open = useInView(fanRef, { once: true, amount: 0.25 });
   // After the opening deal, cards react with a springy feel.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -195,68 +213,36 @@ export function Socials() {
     const t = window.setTimeout(() => setSettled(true), 1200);
     return () => clearTimeout(t);
   }, [open]);
-  // The card being "picked" out of the hand (hover, desktop only).
-  const [hovered, setPicked] = useState<number | null>(null);
-  const picked = hovered;
+  const [picked, setPicked] = useState<number | null>(null);
   useTouchPick(fanRef, still, setPicked);
-  // Full-screen photo (phones: tap the picked card again).
   const [viewing, setViewing] = useState<number | null>(null);
   const closeViewer = useCallback(() => setViewing(null), []);
-  const stepViewer = useCallback(
-    (d: number) => setViewing((v) => (v === null ? v : (v + d + posts.length) % posts.length)),
-    [],
-  );
+  const stepViewer = useCallback((d: number) => setViewing((v) => (v === null ? v : (v + d + n) % n)), [n]);
 
-  const H = Math.round(W * RATIO);
-  const mid = (posts.length - 1) / 2;
+  const H = Math.round(W * ratio);
+  const mid = (n - 1) / 2;
   const SPREAD = W * step; // horizontal step between card centres
-  const TILT = tilt; // degrees of rotation per step out from the middle
   const DROP = W * 0.06; // how much lower each card sits, growing outwards
   const LIFT = W * 0.5; // how far a picked card rises out of the hand (room kept above the fan)
+  const [client, ...rest] = (picked !== null ? photos[picked].alt : "").split(" · ");
 
   return (
-    <section
-      id="socials"
-      aria-labelledby="socials-title"
-      className="relative overflow-hidden bg-[#050505] px-6 pt-32 pb-12 text-white md:pt-44"
-    >
-      <div className="mx-auto max-w-6xl text-center">
-        <p className="mb-4 text-xs font-medium uppercase tracking-[0.4em] text-white/50">
-          On the Feed / 02c
-        </p>
-        <h2
-          id="socials-title"
-          className="font-display text-[clamp(2.2rem,6vw,5rem)] font-black uppercase leading-[0.9] tracking-tight"
-        >
-          Check us out
-          <span className="block italic font-light normal-case text-white/60">on socials</span>
-        </h2>
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="chrome-text mt-6 inline-flex items-center gap-2 text-sm font-semibold tracking-wide"
-        >
-          @shaffedits <ArrowUpRight className="h-4 w-4 text-white/60" aria-hidden />
-        </a>
-      </div>
-
-      {/* The fan */}
+    <div className={className}>
       <ul
         ref={fanRef}
-        className="relative mx-auto mt-10 touch-pan-y md:mt-14"
+        className="relative mx-auto touch-pan-y"
         style={{ height: LIFT + H + DROP * mid * mid + 24 }}
-        aria-label="Latest Instagram posts"
+        aria-label={label}
         onMouseLeave={() => setPicked(null)}
       >
-        {posts.map((post, i) => {
-          const k = i - mid; // -3 … 3
+        {photos.map((post, i) => {
+          const k = i - mid;
           const isPicked = picked === i;
           // neighbours lean away from the picked card to make room
           const away = picked === null || isPicked ? 0 : Math.sign(i - picked) * W * (Math.abs(i - picked) === 1 ? 0.22 : 0.12);
           const x = k * SPREAD + away;
           const y = isPicked ? -LIFT : k * k * DROP + (picked !== null && !isPicked ? 10 : 0);
-          const rotate = isPicked ? 0 : k * TILT;
+          const rotate = isPicked ? 0 : k * tilt;
           const scale = isPicked ? 1.14 : 1;
           return (
             <motion.li
@@ -279,7 +265,7 @@ export function Socials() {
                   : { duration: 0.9, delay: Math.abs(k) * 0.06, ease: EASE }
               }
               onMouseEnter={still ? undefined : () => setPicked(i)}
-              onClick={still ? () => (picked === i && post.image ? setViewing(i) : setPicked(i)) : undefined}
+              onClick={() => (still && picked !== i ? setPicked(i) : setViewing(i))}
             >
               <div
                 className={`relative h-full w-full overflow-hidden border bg-[#0d0d0d] transition-[border-color,box-shadow,filter] duration-300 ${
@@ -289,22 +275,14 @@ export function Socials() {
                 } ${picked !== null && !isPicked ? "brightness-[.6]" : ""}`}
                 style={{ borderRadius: W * 0.16 }}
               >
-                {post.image ? (
-                  <img
-                    src={post.image}
-                    alt={post.alt}
-                    loading="lazy"
-                    className={`h-full w-full ${post.contain ? "object-contain" : "object-cover"}`}
-                    style={post.contain ? { background: post.contain } : undefined}
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_15%,#262626_0%,#0b0b0b_70%)] text-white/25">
-                    <Instagram className="h-6 w-6 md:h-9 md:w-9" aria-hidden />
-                    <span className="text-[8px] uppercase tracking-[0.35em] md:text-[10px]">
-                      Photo {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                )}
+                <img
+                  src={post.src}
+                  alt={post.alt}
+                  loading="lazy"
+                  draggable={false}
+                  className={`h-full w-full ${post.contain ? "object-contain" : "object-cover"}`}
+                  style={post.contain ? { background: post.contain } : undefined}
+                />
                 {/* a glint sweeps across the card as it's picked */}
                 <span
                   aria-hidden
@@ -318,16 +296,38 @@ export function Socials() {
         })}
       </ul>
 
-      <div className="relative z-20 mt-10 flex justify-center md:mt-14">
-        <GlowButton as="a" href={INSTAGRAM_URL}>
-          <Instagram className="h-4 w-4" aria-hidden />
-          Follow us on Instagram
-        </GlowButton>
-      </div>
+      {caption && (
+        <div className="relative z-20 mt-6 h-12 overflow-hidden text-center" aria-live="polite">
+          <AnimatePresence mode="wait">
+            {picked !== null ? (
+              <motion.div
+                key={picked}
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                exit={{ y: "-100%", opacity: 0 }}
+                transition={{ duration: 0.3, ease: EASE }}
+              >
+                <p className="truncate font-display text-lg font-bold md:text-xl">{client}</p>
+                <p className="truncate text-[11px] uppercase tracking-[0.25em] text-white/50">{rest.join(" · ") || "Selected work"}</p>
+              </motion.div>
+            ) : (
+              <motion.p
+                key="hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="pt-3 text-[10px] uppercase tracking-[0.3em] text-white/40"
+              >
+                {still ? "Tap a card to pick it, tap again to open" : "Hover a card, click to open"}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       <AnimatePresence>
-        {viewing !== null && <PhotoViewer index={viewing} onClose={closeViewer} onStep={stepViewer} />}
+        {viewing !== null && <PhotoViewer photos={photos} index={viewing} onClose={closeViewer} onStep={stepViewer} />}
       </AnimatePresence>
-    </section>
+    </div>
   );
 }

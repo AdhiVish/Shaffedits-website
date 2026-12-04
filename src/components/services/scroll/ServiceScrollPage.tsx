@@ -1,7 +1,7 @@
 import { SEOHead } from "@/components/services/SEOHead";
 import { getServiceContent } from "@/data/serviceContent";
-import { serviceWork } from "@/data/serviceWork";
-import { ScrollHero, WorkHelix, WorkWall } from "./WorkScenes";
+import { serviceHighlights } from "@/data/serviceWork";
+import { ScrollHero, WorkArch } from "./WorkScenes";
 import { CapabilityStack, ClosingZoom, EcosystemRows, FormulaCollide, ProcessRail, StatsBurst } from "./StoryScenes";
 
 interface Props {
@@ -16,19 +16,18 @@ interface Props {
  * the same way. The client work comes first, straight after the hero.
  *
  *   hero (headline scatters, work flies out)
- *   → the work: 3D spiral of highlights → tilted wall of every piece
+ *   → the work: six highlights fanned in an arch
  *   → capabilities stacking like a deck → process rail → numbers
  *   → "how it connects" collision → the other services → closing zoom
  */
 export function ServiceScrollPage({ slug, seo, workTitle }: Props) {
   const content = getServiceContent(slug);
-  const work = serviceWork[slug] ?? [];
+  const work = serviceHighlights[slug] ?? [];
   return (
     <>
       <SEOHead title={seo.title} description={seo.description} path={seo.path} />
       <ScrollHero content={content} work={work} />
-      <WorkHelix work={work} title={workTitle} />
-      <WorkWall work={work} />
+      <WorkArch work={work} title={workTitle} />
       <CapabilityStack content={content} />
       <ProcessRail content={content} />
       <StatsBurst content={content} />

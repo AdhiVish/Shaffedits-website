@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { Play, X, Film } from "lucide-react";
+import { Play, X, Film, Instagram, ArrowUpRight } from "lucide-react";
 import { GlowButton } from "@/components/ui/GlowButton";
+import { ArchFan, useStill, useTouchPick, type FanPhoto } from "@/components/ui/ArchFan";
+
+const INSTAGRAM_URL = "https://www.instagram.com/shaffedits/";
 
 const base = import.meta.env.BASE_URL;
 
@@ -23,51 +25,6 @@ const videos: Video[] = [
 
 const RATIO = 16 / 9; // vertical reel cards
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** Phones and touch screens: no hover, so cards are picked with a tap / finger slide. */
-const STILL_QUERY = "(max-width: 767px), (hover: none)";
-
-/**
- * Touch screens have no hover, so the "pick" is done with a finger instead:
- * tap a card to pick it, or slide a finger sideways across the hand (vertical
- * swipes still scroll the page). Tapping outside the hand puts the card back.
- */
-function useTouchPick(
-  ref: RefObject<HTMLElement | null>,
-  enabled: boolean,
-  setPicked: (i: number | null) => void,
-) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!enabled || !el) return;
-    let down = false;
-    const at = (x: number, y: number) => {
-      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-card]");
-      return hit && el.contains(hit) ? Number(hit.dataset.card) : null;
-    };
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
-      if (!el.contains(e.target as Node)) setPicked(null);
-      else down = true;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!down || e.pointerType === "mouse") return;
-      const i = at(e.clientX, e.clientY);
-      if (i !== null) setPicked(i);
-    };
-    const onUp = () => (down = false);
-    document.addEventListener("pointerdown", onDown, { passive: true });
-    el.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerup", onUp, { passive: true });
-    document.addEventListener("pointercancel", onUp, { passive: true });
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      el.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerup", onUp);
-      document.removeEventListener("pointercancel", onUp);
-    };
-  }, [ref, enabled, setPicked]);
-}
-
 function useHandSize() {
   const calc = () => {
     const vw = window.innerWidth;
@@ -212,19 +169,27 @@ function Player({ v, onClose }: { v: Video; onClose: () => void }) {
   );
 }
 
-export function Showreel() {
+// The "Creatives" tab: photo cards in the same arch (files in public/socials/).
+// The middle card (post-4) is the Shaffedits poster; `contain` shows it whole
+// on a matching light background instead of cropping its logo.
+const creatives: FanPhoto[] = [
+  { src: `${base}socials/post-1.webp`, alt: "Cloud Apparels shirt mockup" },
+  { src: `${base}socials/post-2.webp`, alt: "Cricketeria app icon mockup" },
+  { src: `${base}socials/post-3.webp`, alt: "Behind the scenes at a Shaffedits shoot" },
+  { src: `${base}socials/post-4.webp`, alt: "Shaffedits — built on ideas, driven by creativity", contain: "#f9f9f9" },
+  { src: `${base}socials/post-5.webp`, alt: "Phone in hand showing our work" },
+  { src: `${base}socials/post-6.webp`, alt: "JR Dental Clinic ID card mockup" },
+  { src: `${base}socials/post-7.webp`, alt: "Lspace phone mockup" },
+];
+
+type Tab = "videos" | "creatives";
+
+/** The hand of reels: hover (or tap) picks a reel out, click plays it. */
+function ReelHand({ onPlay }: { onPlay: (i: number) => void }) {
   const { W, step, tilt, phone } = useHandSize();
   const handRef = useRef<HTMLUListElement>(null);
-  const [still, setStill] = useState(() => window.matchMedia(STILL_QUERY).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(STILL_QUERY);
-    const on = () => setStill(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-
-  const inView = useInView(handRef, { once: true, amount: 0.25 });
-  const open = inView;
+  const still = useStill();
+  const open = useInView(handRef, { once: true, amount: 0.25 });
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -232,11 +197,8 @@ export function Showreel() {
     return () => clearTimeout(t);
   }, [open]);
 
-  const [hovered, setHovered] = useState<number | null>(null);
-  const picked = hovered;
-  useTouchPick(handRef, still, setHovered);
-  const [playing, setPlaying] = useState<number | null>(null);
-  const close = useCallback(() => setPlaying(null), []);
+  const [picked, setPicked] = useState<number | null>(null);
+  useTouchPick(handRef, still, setPicked);
 
   const n = videos.length;
   const H = Math.round(W * RATIO);
@@ -247,11 +209,96 @@ export function Showreel() {
   const LIFT = W * 0.45;
 
   return (
+    <ul
+      ref={handRef}
+      className="relative mx-auto touch-pan-y"
+      style={{ height: LIFT + H + DROP * mid * mid + 24 }}
+      aria-label="Videos"
+      onMouseLeave={() => setPicked(null)}
+    >
+      {videos.map((v, i) => {
+        const k = i - mid;
+        const isPicked = picked === i;
+        const away =
+          picked === null || isPicked ? 0 : Math.sign(i - picked) * W * (Math.abs(i - picked) === 1 ? 0.26 : 0.14);
+        const x = k * SPREAD + away;
+        const y = isPicked ? -LIFT : k * k * DROP + (picked !== null && !isPicked ? 12 : 0);
+        const rotate = isPicked ? 0 : k * tilt;
+        const scale = isPicked ? 1.16 : 1;
+        return (
+          <motion.li
+            key={i}
+            className="absolute left-1/2 cursor-pointer"
+            style={{
+              top: LIFT,
+              width: W,
+              height: H,
+              marginLeft: -W / 2,
+              zIndex: isPicked ? 50 : 10 - Math.round(Math.abs(k) * 2),
+              transformOrigin: "50% 100%",
+            }}
+            // dealt from a face-down pile in the middle, flipping over as they spread
+            data-card={i}
+            initial={{ x: 0, y: 80, rotate: 0, rotateY: 180, opacity: 0, scale: 0.85 }}
+            animate={open ? { x, y, rotate, rotateY: 0, scale, opacity: 1 } : undefined}
+            transition={
+              settled
+                ? { type: "spring", stiffness: 260, damping: 22 }
+                : { duration: 1, delay: 0.1 + Math.abs(k) * 0.08, ease: EASE }
+            }
+            onMouseEnter={still ? undefined : () => setPicked(i)}
+            onClick={() => (still && picked !== i ? setPicked(i) : onPlay(i))}
+          >
+            <button
+              type="button"
+              aria-label={`Play ${v.title}`}
+              className={`relative block h-full w-full overflow-hidden border text-left text-white transition-[border-color,box-shadow,filter] duration-300 ${
+                isPicked
+                  ? "border-[#2641FF]/70 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.95),0_0_34px_-10px_rgba(38,65,255,0.35)]"
+                  : "border-white/10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]"
+              } ${picked !== null && !isPicked ? "brightness-[.55]" : ""}`}
+              style={{ borderRadius: W * 0.14 }}
+            >
+              <ReelCard v={v} i={i} active={isPicked} W={W} />
+              {/* glint as the card is picked */}
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out ${
+                  isPicked ? "translate-x-[320%]" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </motion.li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Reels + socials in one section: a Videos / Creatives switch on top flips the
+ * arch between the reels and the Instagram photos.
+ */
+export function Showreel() {
+  const still = useStill();
+  const [tab, setTab] = useState<Tab>("videos");
+  const [playing, setPlaying] = useState<number | null>(null);
+  const close = useCallback(() => setPlaying(null), []);
+  const showreel = Math.floor((videos.length - 1) / 2);
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "videos", label: "Videos" },
+    { id: "creatives", label: "Creatives" },
+  ];
+
+  return (
     <section
       id="videos"
       aria-labelledby="videos-title"
       className="relative overflow-hidden bg-[#050505] px-6 pt-32 pb-16 text-white md:pt-44"
     >
+      {/* old #socials links land here too */}
+      <span id="socials" aria-hidden className="absolute top-0" />
       {/* giant outlined word drifting behind the hand */}
       <motion.div
         aria-hidden
@@ -261,7 +308,7 @@ export function Showreel() {
         viewport={{ once: false }}
         transition={{ duration: 18, ease: "linear" }}
       >
-        Showreel · Showreel
+        Showreel · Creatives
       </motion.div>
       {/* soft blue light under the hand */}
       <div
@@ -271,88 +318,91 @@ export function Showreel() {
       />
 
       <div className="relative mx-auto max-w-6xl text-center">
-        <p className="mb-4 text-xs font-medium uppercase tracking-[0.4em] text-white/50">Showreel / 02b</p>
+        <p className="mb-4 text-xs font-medium uppercase tracking-[0.4em] text-white/50">Reels &amp; Socials / 02b</p>
         <h2
           id="videos-title"
           className="font-display text-[clamp(2.2rem,6vw,5rem)] font-black uppercase leading-[0.9] tracking-tight"
         >
-          Press play
-          <span className="block font-light normal-case italic text-white/60">on our work</span>
+          Our work
+          <span className="block font-light normal-case italic text-white/60">in motion</span>
         </h2>
-        <p className="mx-auto mt-5 max-w-md text-sm text-white/50">
-          {still ? "Tap a reel to preview it, tap again to watch." : "Hover a reel for a preview, click to watch it full screen."}
+        <p className="mx-auto mt-5 max-w-md text-sm text-white/50">Reels and creatives we've made for brands.</p>
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="chrome-text mt-4 inline-flex items-center gap-2 text-sm font-semibold tracking-wide"
+        >
+          @shaffedits <ArrowUpRight className="h-4 w-4 text-white/60" aria-hidden />
+        </a>
+
+        {/* Videos / Creatives switch */}
+        <div className="mt-8 flex justify-center">
+          <div role="tablist" aria-label="Show videos or creatives" className="relative inline-flex rounded-full border border-white/15 bg-white/[0.03] p-1">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                aria-controls="work-panel"
+                onClick={() => setTab(t.id)}
+                className={`relative rounded-full px-6 py-2.5 text-sm font-medium transition-colors duration-300 md:px-8 ${
+                  tab === t.id ? "text-black" : "text-white/70 hover:text-white"
+                }`}
+              >
+                {tab === t.id && (
+                  <motion.span
+                    layoutId="work-tab-pill"
+                    className="absolute inset-0 rounded-full bg-white"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mx-auto mt-4 max-w-md text-xs text-white/40">
+          {tab === "videos"
+            ? still
+              ? "Tap a reel to preview it, tap again to watch."
+              : "Hover a reel for a preview, click to watch it full screen."
+            : still
+              ? "Tap a photo to pick it, tap again to open."
+              : "Hover a photo to pick it, click to open."}
         </p>
       </div>
 
-      {/* the hand of reels */}
-      <ul
-        ref={handRef}
-        className="relative mx-auto mt-10 touch-pan-y md:mt-24"
-        style={{ height: LIFT + H + DROP * mid * mid + 24 }}
-        aria-label="Videos"
-        onMouseLeave={() => setHovered(null)}
-      >
-        {videos.map((v, i) => {
-          const k = i - mid;
-          const isPicked = picked === i;
-          const away =
-            picked === null || isPicked ? 0 : Math.sign(i - picked) * W * (Math.abs(i - picked) === 1 ? 0.26 : 0.14);
-          const x = k * SPREAD + away;
-          const y = isPicked ? -LIFT : k * k * DROP + (picked !== null && !isPicked ? 12 : 0);
-          const rotate = isPicked ? 0 : k * tilt;
-          const scale = isPicked ? 1.16 : 1;
-          return (
-            <motion.li
-              key={i}
-              className="absolute left-1/2 cursor-pointer"
-              style={{
-                top: LIFT,
-                width: W,
-                height: H,
-                marginLeft: -W / 2,
-                zIndex: isPicked ? 50 : 10 - Math.round(Math.abs(k) * 2),
-                transformOrigin: "50% 100%",
-              }}
-              // dealt from a face-down pile in the middle, flipping over as they spread
-              data-card={i}
-              initial={{ x: 0, y: 80, rotate: 0, rotateY: 180, opacity: 0, scale: 0.85 }}
-              animate={open ? { x, y, rotate, rotateY: 0, scale, opacity: 1 } : undefined}
-              transition={
-                settled
-                  ? { type: "spring", stiffness: 260, damping: 22 }
-                  : { duration: 1, delay: 0.1 + Math.abs(k) * 0.08, ease: EASE }
-              }
-              onMouseEnter={still ? undefined : () => setHovered(i)}
-              onClick={() => (still && picked !== i ? setHovered(i) : setPlaying(i))}
-            >
-              <button
-                type="button"
-                aria-label={`Play ${v.title}`}
-                className={`relative block h-full w-full overflow-hidden border text-left text-white transition-[border-color,box-shadow,filter] duration-300 ${
-                  isPicked
-                    ? "border-[#2641FF]/70 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.95),0_0_34px_-10px_rgba(38,65,255,0.35)]"
-                    : "border-white/10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]"
-                } ${picked !== null && !isPicked ? "brightness-[.55]" : ""}`}
-                style={{ borderRadius: W * 0.14 }}
-              >
-                <ReelCard v={v} i={i} active={isPicked} W={W} />
-                {/* glint as the card is picked */}
-                <span
-                  aria-hidden
-                  className={`pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out ${
-                    isPicked ? "translate-x-[320%]" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </motion.li>
-          );
-        })}
-      </ul>
+      {/* the arch: reels or photos (each deals itself in when shown) */}
+      {/* both arches share one grid cell, so the section keeps its height while they swap (no page jump) */}
+      <div id="work-panel" role="tabpanel" className="relative mt-10 grid md:mt-16 [&>*]:[grid-area:1/1]">
+        <AnimatePresence>
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: 30, transition: { duration: 0.3 } }}
+            transition={{ duration: 0.25 }}
+            className="self-end"
+          >
+            {tab === "videos" ? (
+              <ReelHand onPlay={setPlaying} />
+            ) : (
+              <ArchFan photos={creatives} label="Latest Instagram posts" />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
-      <div className="relative z-20 mt-10 flex justify-center md:mt-14">
-        <GlowButton type="button" onClick={() => setPlaying(Math.floor(mid))}>
+      <div className="relative z-20 mt-10 flex flex-wrap items-center justify-center gap-3 md:mt-14 md:gap-4">
+        <GlowButton type="button" onClick={() => setPlaying(showreel)}>
           <Play className="mr-2 h-4 w-4" fill="currentColor" aria-hidden />
           Play the showreel
+        </GlowButton>
+        <GlowButton as="a" href={INSTAGRAM_URL}>
+          <Instagram className="h-4 w-4" aria-hidden />
+          Follow us on Instagram
         </GlowButton>
       </div>
 

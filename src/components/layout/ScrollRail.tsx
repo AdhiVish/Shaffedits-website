@@ -8,7 +8,6 @@ const SECTIONS = [
   ["stats", "Numbers"],
   ["work", "Work"],
   ["videos", "Reels"],
-  ["socials", "Socials"],
   ["team", "Team"],
   ["clients", "Clients"],
   ["reviews", "Reviews"],

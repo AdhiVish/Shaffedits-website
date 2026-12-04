@@ -85,3 +85,25 @@ export const serviceWork: Record<string, WorkPiece[]> = {
   // Placeholder until technical work is supplied.
   "technical-graphics-animation": [...shoots, ...cloudBanners.slice(0, 4)],
 };
+
+/**
+ * The six pieces each service page shows in its arch (indices into serviceWork
+ * above, left to right; the middle two sit tallest). Change a number to swap a photo.
+ */
+const HIGHLIGHTS: Record<string, number[]> = {
+  "branding-design": [6, 0, 20, 7, 18, 16],
+  "content-creation-animation": [1, 21, 4, 34, 29, 37],
+  "social-media-management": [], // filled below from the content list
+  "meta-ads": [1, 0, 3, 10, 17, 15],
+  "website-design-development": [12, 0, 1, 2, 4, 20],
+  "technical-graphics-animation": [0, 1, 3, 5, 9, 11],
+};
+
+const contentPicks = [6, 12, 54, 16, 26, 60].map((i) => content[i]);
+
+export const serviceHighlights: Record<string, WorkPiece[]> = Object.fromEntries(
+  Object.entries(serviceWork).map(([slug, list]) => [
+    slug,
+    slug === "social-media-management" ? contentPicks : (HIGHLIGHTS[slug] ?? [0, 1, 2, 3, 4, 5]).map((i) => list[i]).filter(Boolean),
+  ]),
+);

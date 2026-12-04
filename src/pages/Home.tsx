@@ -1,7 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { Showreel } from "@/components/sections/Showreel";
 import { Team } from "@/components/sections/Team";
-import { Socials } from "@/components/sections/Socials";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { ServiceBands, WildServices } from "@/components/wild/WildServices";
@@ -25,7 +24,6 @@ export default function Home() {
       <Stats />
       <SelectedWork />
       <Showreel />
-      <Socials />
       <Team />
       <WildClientele />
       <Testimonials />
