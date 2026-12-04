@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { PhoneHero, supportsScrollTimeline } from "./PhoneHero";
 import { HeroBackground } from "./HeroBackground";
-import { useHeroVariant } from "./heroFx";
-import { useElasticType } from "./elasticType";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import { useIsPhone } from "@/lib/usePhone";
 import { GlowButton } from "../ui/GlowButton";
@@ -34,42 +32,23 @@ export function MaskedLine({
   start,
   accentIndex,
   x,
-  split,
 }: {
   words: string[];
   start: number;
   accentIndex?: number;
   x: MotionValue<string>;
-  /** wrap every letter in its own span (for the elastic headline) */
-  split?: boolean;
 }) {
-  // The word masks clip; once the words have risen in, split letters must be free to fly out.
-  const [freed, setFreed] = useState(false);
-  useEffect(() => {
-    if (!split) return setFreed(false);
-    const id = window.setTimeout(() => setFreed(true), (wait(start) + words.length * 0.09 + 1.2) * 1000);
-    return () => clearTimeout(id);
-  }, [split, start, words.length]);
   return (
     <motion.span className="block" style={{ x, willChange: "transform" }}>
       {words.map((w, i) => (
-        <span key={w + i} className={`inline-block pb-[0.12em] align-bottom ${freed ? "" : "overflow-hidden"}`}>
+        <span key={w + i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
           <motion.span
-            className={
-              "inline-block " +
-              (i === accentIndex ? (split ? "pr-[0.08em] italic font-light" : "chrome-text pr-[0.08em] italic font-light") : "")
-            }
+            className={"inline-block " + (i === accentIndex ? "chrome-text pr-[0.08em] italic font-light" : "")}
             initial={{ y: "110%", rotate: 6 }}
             animate={{ y: "0%", rotate: 0 }}
             transition={{ duration: 1.1, delay: wait(start) + i * 0.09, ease: EASE }}
           >
-            {split
-              ? [...w].map((ch, k) => (
-                  <span key={k} data-el-ch className={"inline-block " + (i === accentIndex ? "chrome-text" : "")}>
-                    {ch}
-                  </span>
-                ))
-              : w}
+            {w}
             {i < words.length - 1 ? " " : ""}
           </motion.span>
         </span>
@@ -90,9 +69,6 @@ function DesktopHero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const phone = useIsPhone();
   const ctaRef = useRef<HTMLDivElement>(null);
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const elastic = useHeroVariant() === "elastic";
-  useElasticType(h1Ref, stageRef, elastic);
 
   // The hero is only a little taller than the screen: one short pinned beat, then straight on to the next section.
   const { scrollYProgress: p } = useJsScroll({ target: sectionRef, offset: ["start start", "end end"] });
@@ -200,9 +176,9 @@ function DesktopHero() {
             Creative Agency
           </motion.p>
 
-          <h1 ref={h1Ref} className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
-            <MaskedLine key={`a${elastic}`} words={["We", "build", "brands"]} start={1.5} x={line1X} split={elastic} />
-            <MaskedLine key={`b${elastic}`} words={["people", "remember"]} start={1.85} accentIndex={0} x={line2X} split={elastic} />
+          <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
+            <MaskedLine words={["We", "build", "brands"]} start={1.5} x={line1X} />
+            <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={line2X} />
           </h1>
 
           <motion.div style={{ y: subY, willChange: "transform" }}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-type Lenis = { scrollTo: (t: number | HTMLElement, o?: object) => void; stop: () => void; start: () => void };
-export const lenis = () => (window as unknown as { __lenis?: Lenis }).__lenis;
+type Lenis = { scrollTo: (t: number | HTMLElement, o?: object) => void };
+const lenis = () => (window as unknown as { __lenis?: Lenis }).__lenis;
 
 /** Home-page sections the navs point at, in page order. */
 export const SECTIONS = [
@@ -49,38 +49,3 @@ export function useActiveSection(enabled: boolean) {
   }, [enabled]);
   return active;
 }
-
-/** Hide on scroll down, show on scroll up. */
-export function useHideOnScroll(off = false) {
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const on = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      setHidden(!off && y > last && y > 160);
-      last = y;
-    };
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, [off]);
-  return { hidden, scrolled };
-}
-
-/** Live Chennai time, e.g. "14:05". */
-export function useChennaiTime() {
-  const fmt = () =>
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date());
-  const [t, setT] = useState(fmt);
-  useEffect(() => {
-    const id = window.setInterval(() => setT(fmt()), 15000);
-    return () => clearInterval(id);
-  }, []);
-  return t;
-}
-
-export const WHATSAPP = "https://wa.me/918807705502";
-export const INSTAGRAM = "https://www.instagram.com/shaffedits/";
-export const EMAIL = "hi@shaffedits.com";

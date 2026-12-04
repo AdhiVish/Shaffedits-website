@@ -5,8 +5,6 @@ import { ArrowButton } from "../ui/ArrowButton";
 import logoWhiteSmall from "@/assets/logo-white-1600.webp";
 import { EASE, MaskedLine, markReturning, wait } from "./Hero";
 import { HeroBackground } from "./HeroBackground";
-import { useHeroVariant } from "./heroFx";
-import { useElasticType } from "./elasticType";
 import "@/styles/phone-hero.css";
 
 /** True when the browser can tie CSS animations to the scroll position. */
@@ -25,9 +23,6 @@ export function PhoneHero() {
   const ctaRef = useRef<HTMLDivElement>(null);
   const [drop, setDrop] = useState(0);
   const zero = useMotionValue("0vw");
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const elastic = useHeroVariant() === "elastic";
-  useElasticType(h1Ref, stageRef, elastic);
 
   // How far below the screen centre the CTA row sits: the dim logo starts there.
   useEffect(() => {
@@ -106,12 +101,12 @@ export function PhoneHero() {
               Creative Agency
             </motion.p>
 
-            <h1 ref={h1Ref} className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
+            <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
               <span className="ph-scrub ph-line1 block">
-                <MaskedLine key={`a${elastic}`} words={["We", "build", "brands"]} start={1.5} x={zero} split={elastic} />
+                <MaskedLine words={["We", "build", "brands"]} start={1.5} x={zero} />
               </span>
               <span className="ph-scrub ph-line2 block">
-                <MaskedLine key={`b${elastic}`} words={["people", "remember"]} start={1.85} accentIndex={0} x={zero} split={elastic} />
+                <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={zero} />
               </span>
             </h1>
 

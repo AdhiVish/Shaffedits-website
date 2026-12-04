@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 
 /**
- * Interactive hero backgrounds (three concepts under review). Each reacts to the
+ * Pointer + animation-loop helpers for the interactive hero. Pointer input reacts to the
  * cursor on desktop and to the finger on phones; when nobody is pointing, a
  * "ghost" pointer drifts slowly so the background never looks dead.
  */
@@ -101,34 +101,4 @@ export function useVisibleLoop(ref: RefObject<HTMLElement | null>, frame: (now: 
       cancelAnimationFrame(raf);
     };
   }, [ref]);
-}
-
-/* Which hero concept is showing (shared by the background layer and the headline). */
-export const HERO_VARIANTS = {
-  stickers: "A · Sticker pile",
-  elastic: "B · Elastic type",
-  scribble: "C · Scribble",
-} as const;
-export type HeroKey = keyof typeof HERO_VARIANTS;
-
-let current: HeroKey = (() => {
-  if (typeof window === "undefined") return "stickers";
-  const q = new URLSearchParams(window.location.search).get("hero") as HeroKey | null;
-  const saved = import.meta.env.DEV ? (localStorage.getItem("hero-variant") as HeroKey | null) : null;
-  return q && q in HERO_VARIANTS ? q : saved && saved in HERO_VARIANTS ? saved : "stickers";
-})();
-const subs = new Set<() => void>();
-export function setHeroVariant(k: HeroKey) {
-  current = k;
-  localStorage.setItem("hero-variant", k);
-  subs.forEach((f) => f());
-}
-export function useHeroVariant() {
-  return useSyncExternalStore(
-    (f) => {
-      subs.add(f);
-      return () => subs.delete(f);
-    },
-    () => current,
-  );
 }
