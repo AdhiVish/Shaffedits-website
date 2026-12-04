@@ -3,7 +3,8 @@ import { motion, useMotionValue } from "motion/react";
 import { GlowButton } from "../ui/GlowButton";
 import { ArrowButton } from "../ui/ArrowButton";
 import logoWhiteSmall from "@/assets/logo-white-1600.webp";
-import { CARDS, EASE, MaskedLine, base, markReturning, wait } from "./Hero";
+import { EASE, MaskedLine, markReturning, wait } from "./Hero";
+import { HeroBackground } from "./HeroBackground";
 import "@/styles/phone-hero.css";
 
 /** True when the browser can tie CSS animations to the scroll position. */
@@ -57,6 +58,11 @@ export function PhoneHero() {
           style={{ background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(255,255,255,0.08), transparent 70%)" }}
         />
 
+        {/* interactive background (see HeroBackground), dims as the logo takes over */}
+        <div aria-hidden className="ph-scrub ph-bg pointer-events-none absolute inset-0">
+          <HeroBackground />
+        </div>
+
         {/* logo: dim and low, glides to the centre as solid white, then rises */}
         <div
           aria-hidden
@@ -76,31 +82,6 @@ export function PhoneHero() {
             />
           </div>
         </div>
-
-        {CARDS.filter((c) => !c.desktopOnly).map((c, i) => (
-          <div
-            key={c.src}
-            aria-hidden
-            className={`pointer-events-none absolute ${c.pos} ${c.w} opacity-45`}
-            style={{ transform: `rotate(${c.rot}deg)` }}
-          >
-            <div
-              className="ph-scrub ph-card"
-              style={{ "--fx": `${c.fx * 42}vw`, "--fy": `${c.fy * 38}vh`, "--spin": `${c.fx * 50}deg` } as CSSProperties}
-            >
-              <motion.img
-                src={`${base}showcase/${c.src}.webp`}
-                alt=""
-                draggable={false}
-                decoding="async"
-                initial={{ opacity: 0, scale: 0.4, y: 120, rotate: c.fx * -40 }}
-                animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 90, damping: 14, delay: wait(1.3) + i * 0.08 }}
-                className="hero-card block h-auto w-full rounded-xl"
-              />
-            </div>
-          </div>
-        ))}
 
         {/* edge shading: fades so the rising logo reads as solid white */}
         <div
@@ -154,17 +135,6 @@ export function PhoneHero() {
           </div>
         </div>
 
-        <div className="ph-scrub ph-hint pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-center">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: wait(3.1) }}
-            className="flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-[0.4em] text-white/50"
-          >
-            scroll
-            <span className="neon-line block h-8 w-px" />
-          </motion.div>
-        </div>
       </div>
     </section>
   );

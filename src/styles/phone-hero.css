@@ -36,9 +36,9 @@
 .ph-sub { animation-name: ph-sub; animation-range: 0 24.5vh; }
 @keyframes ph-sub { from { translate: 0 0; } to { translate: 0 18vh; } }
 
-/* scroll hint fades over p 0 → 0.08 */
-.ph-hint { animation-name: ph-hint; animation-range: 0 5.6vh; }
-@keyframes ph-hint { from { opacity: 1; } to { opacity: 0; } }
+/* interactive background dims over p 0 → 0.38 */
+.ph-bg { animation-name: ph-bg; animation-range: 0 26.6vh; }
+@keyframes ph-bg { from { opacity: 1; } to { opacity: 0.25; } }
 
 /* edge shading fades over p 0.05 → 0.35 */
 .ph-vignette { animation-name: ph-vignette; animation-range: 3.5vh 24.5vh; }
@@ -57,12 +57,6 @@
   100% { translate: 0 -24vh; scale: 1.12; }
 }
 
-/* cards are flung out toward the viewer over p 0 → 0.7 (each sets --fx/--fy/--spin) */
-.ph-card { animation-name: ph-card; animation-range: 0 49vh; }
-@keyframes ph-card {
-  from { translate: 0 0; scale: 1; rotate: 0deg; }
-  to   { translate: var(--fx) var(--fy); scale: 2.4; rotate: var(--spin); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .ph-scrub { animation: none; }
