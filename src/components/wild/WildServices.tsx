@@ -237,14 +237,19 @@ export function WildServices() {
 
 /** Two big crossing bands of services that react to scroll speed. */
 export function ServiceBands() {
-  // Phone hero (CSS scroll timeline): pull the strips up over the hero's empty
-  // lower half, so they slide in right under the rising logo (no grey gap).
-  const tuck = useIsPhone() && supportsScrollTimeline();
+  // Pull the strips up over the hero's empty lower half, so they slide in right
+  // under the rising logo (no grey gap).
+  // Desktop always tucks; phones only with the CSS-timeline hero (older phone
+  // browsers get the JS hero, which keeps the old spacing).
+  const phone = useIsPhone();
+  const tuck = !phone || supportsScrollTimeline();
   const words = ["Branding", "Content", "Social", "Meta Ads", "Websites", "Technical", "Animation", "Strategy"];
   return (
     <section
       aria-hidden
-      className={`relative overflow-hidden bg-black md:py-28 ${tuck ? "z-10 -mt-[58vh] pb-20 pt-8" : "py-20"}`}
+      className={`relative overflow-hidden bg-black ${
+        tuck ? "z-10 -mt-[58vh] pb-20 pt-8 md:-mt-[42vh] md:pb-28 md:pt-10" : "py-20"
+      }`}
     >
       <div className="-rotate-[4deg] scale-110 chrome-bg py-3 text-black">
         <VelocityMarquee baseVelocity={2.2}>

@@ -14,23 +14,21 @@ import {
   useHideOnScroll,
 } from "./shared";
 
-const base = import.meta.env.BASE_URL;
 const EASE = [0.76, 0, 0.24, 1] as const;
 
-// Each menu line has a photo that slides in beside it on hover (desktop).
 const ITEMS = [
-  { id: "about", label: "About", note: "Who we are", img: `${base}team/shafeeq.webp` },
-  { id: "services", label: "Services", note: "Six disciplines", img: `${base}services/card-01.webp` },
-  { id: "work", label: "Work", note: "Featured clients", img: `${base}services/card-04.webp` },
-  { id: "videos", label: "Reels", note: "Watch the edits", img: `${base}videos/showreel.webp` },
-  { id: "team", label: "Team", note: "The people", img: `${base}team/adhi.webp` },
-  { id: "contact", label: "Contact", note: "Say hello", img: `${base}services/card-03.webp` },
+  { id: "about", label: "About", note: "Who we are" },
+  { id: "services", label: "Services", note: "Six disciplines" },
+  { id: "work", label: "Work", note: "Featured clients" },
+  { id: "videos", label: "Reels", note: "Watch the edits" },
+  { id: "team", label: "Team", note: "The people" },
+  { id: "contact", label: "Contact", note: "Say hello" },
 ];
 
 /**
  * Concept A, "Takeover": no pill. A bare logo top-left and a MENU button
  * top-right that wipes open a full-screen black menu with huge outlined
- * words (fill blue on hover, photo preview beside them), live Chennai time
+ * words (fill blue on hover), live Chennai time
  * and direct contact links along the bottom.
  */
 export function NavTakeover() {
@@ -166,8 +164,8 @@ export function NavTakeover() {
                             {it.label}
                           </span>
                           <span
-                            className={`ml-auto hidden text-xs uppercase tracking-[0.3em] transition-opacity duration-300 md:block lg:hidden ${
-                              on ? "text-white/70 opacity-100" : "opacity-0"
+                            className={`ml-auto hidden text-xs uppercase tracking-[0.3em] transition-opacity duration-300 md:block ${
+                              on && !here ? "text-white/70 opacity-100" : "opacity-0"
                             }`}
                           >
                             {it.note}
@@ -183,23 +181,6 @@ export function NavTakeover() {
                   })}
                 </ul>
 
-                {/* photo preview follows the hovered line (desktop) */}
-                <div className="pointer-events-none absolute right-[18%] top-1/2 hidden h-[44vh] w-[16vw] -translate-y-1/2 lg:block">
-                  <AnimatePresence>
-                    {hover !== null && (
-                      <motion.img
-                        key={hover}
-                        src={ITEMS[hover].img}
-                        alt=""
-                        initial={{ clipPath: "inset(100% 0 0 0)", scale: 1.15, rotate: -4 }}
-                        animate={{ clipPath: "inset(0% 0 0 0)", scale: 1, rotate: -4 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.6, ease: EASE }}
-                        className="absolute inset-0 h-full w-full rounded-2xl object-cover"
-                      />
-                    )}
-                  </AnimatePresence>
-                </div>
               </div>
 
               <motion.div
