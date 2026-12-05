@@ -7,26 +7,22 @@ const items = [
   {
     quote:
       "Shaffedits redefined how our brand shows up online. The creative was sharp, the strategy was thoughtful, and the results spoke for themselves.",
-    name: "Priya S.",
-    role: "Founder, Cloud Apparels",
+    company: "Cloud Apparels",
   },
   {
     quote:
       "From the first call, they felt like an extension of our team. Every deliverable was on brand and on business.",
-    name: "Rahul M.",
-    role: "Lead, Lspace",
+    company: "Lspace",
   },
   {
     quote:
       "They took our messy vision and shipped a brand system we could actually scale. The content engine they built keeps paying off.",
-    name: "Ayesha K.",
-    role: "CEO, Purple Curve",
+    company: "Purple Curve",
   },
   {
     quote:
       "Editorial quality creative with a focus on performance — rare combo. Our CAC dropped and our brand equity grew.",
-    name: "Daniel T.",
-    role: "Growth Director, Untangle",
+    company: "Untangle",
   },
 ];
 
@@ -94,7 +90,7 @@ export function Testimonials() {
               "{t.quote}"
               <footer className="mt-10 text-sm font-normal not-italic text-white/60">
                 <span className="mx-auto mb-5 block h-px w-12 bg-[#2641FF]" />
-                <span className="font-semibold text-[#2641FF]">{t.name}</span> · {t.role}
+                <span className="font-semibold text-[#2641FF]">{t.company}</span>
               </footer>
             </motion.blockquote>
           </AnimatePresence>
