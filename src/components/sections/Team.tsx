@@ -41,14 +41,16 @@ export const team: Member[] = [
     image: sig("juhainah.webp"),
     signature: sig("sig-juhainah.webp"),
   },
-  // Sadeeya + Shoaib: bio, photo and signature still to come (pages show placeholders until then)
+  // Sadeeya + Shoaib: bio and photo still to come (pages show placeholders until then)
   {
     name: "Sadeeya",
     role: "Graphic Designer",
+    signature: sig("sig-sadeeya.webp"),
   },
   {
     name: "Shoaib",
     role: "Meta Ads Manager",
+    signature: sig("sig-shoaib.webp"),
   },
   {
     name: "Sanah",
