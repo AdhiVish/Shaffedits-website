@@ -176,9 +176,9 @@ function DesktopHero() {
             Creative Agency
           </motion.p>
 
-          <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
-            <MaskedLine words={["We", "build", "brands"]} start={1.5} x={line1X} />
-            <MaskedLine words={["&", "creatives"]} start={1.85} accentIndex={1} x={line2X} />
+          <h1 className="mx-auto max-w-5xl font-display text-[min(2.4rem,9.5vw)] md:text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
+            <MaskedLine words={["We", "build", "brands", "&", "creatives"]} start={1.5} x={line1X} />
+            <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={line2X} />
           </h1>
 
           <motion.div style={{ y: subY, willChange: "transform" }}>

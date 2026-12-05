@@ -101,12 +101,12 @@ export function PhoneHero() {
               Creative Agency
             </motion.p>
 
-            <h1 className="mx-auto max-w-5xl font-display text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
+            <h1 className="mx-auto max-w-5xl font-display text-[min(2.4rem,9.5vw)] md:text-[clamp(2.75rem,8vw,7.5rem)] font-black leading-[0.95] tracking-tight">
               <span className="ph-scrub ph-line1 block">
-                <MaskedLine words={["We", "build", "brands"]} start={1.5} x={zero} />
+                <MaskedLine words={["We", "build", "brands", "&", "creatives"]} start={1.5} x={zero} />
               </span>
               <span className="ph-scrub ph-line2 block">
-                <MaskedLine words={["&", "creatives"]} start={1.85} accentIndex={1} x={zero} />
+                <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={zero} />
               </span>
             </h1>
 
