@@ -41,11 +41,11 @@ export const team: Member[] = [
     image: sig("juhainah.webp"),
     signature: sig("sig-juhainah.webp"),
   },
-  // Sadeeya's photo still to come (her page shows a placeholder until then)
   {
     name: "Sadeeya",
     role: "Graphic Designer",
     bio: "Designs the visuals that make brands stand out, from social media creatives and campaign artwork to brand assets, keeping every piece sharp, consistent, and true to the brand.",
+    image: sig("sadeeya.webp"),
     signature: sig("sig-sadeeya.webp"),
   },
   {
