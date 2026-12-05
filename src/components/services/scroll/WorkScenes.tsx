@@ -136,7 +136,7 @@ export function ScrollHero({ content, work }: { content: ServiceContent; work: W
         <motion.span
           aria-hidden
           style={{ y: numY, opacity: numO }}
-          className="text-outline pointer-events-none absolute -right-[4vw] top-[8vh] font-display text-[42vw] font-black leading-none text-white/[0.06]"
+          className="text-outline font-band pointer-events-none absolute -right-[4vw] top-[8vh] text-[42vw] font-black leading-none text-white/[0.06]"
         >
           {String(content.order).padStart(2, "0")}
         </motion.span>

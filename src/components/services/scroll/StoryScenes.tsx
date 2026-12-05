@@ -37,7 +37,7 @@ function StackCard({ cap, i, n, p }: { cap: Capability; i: number; n: number; p:
       style={{ transform, filter, zIndex: i }}
     >
       <div className="flex items-start justify-between">
-        <span className="svc-num font-display text-[clamp(3.5rem,9vw,7rem)] font-black leading-[0.8] tracking-tighter">
+        <span className="svc-num font-band text-[clamp(3.5rem,9vw,7rem)] font-black leading-[0.8] tracking-[0.04em]">
           {String(i + 1).padStart(2, "0")}
         </span>
         <span className="grid size-12 place-items-center rounded-full border border-current/25">
@@ -113,7 +113,7 @@ function RailStep({ step, i, n, p }: { step: { title: string; desc: string }; i:
         style={{ scale: dot, boxShadow: glow }}
       />
       <motion.div style={{ y, rotate, opacity }} className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm">
-        <span className="svc-num font-display text-7xl font-black leading-none tracking-tighter text-white">
+        <span className="svc-num font-band text-7xl font-black leading-none tracking-[0.04em] text-white">
           {String(i + 1).padStart(2, "0")}
         </span>
         <h3 className="mt-5 font-display text-2xl font-black uppercase tracking-tight">{step.title}</h3>

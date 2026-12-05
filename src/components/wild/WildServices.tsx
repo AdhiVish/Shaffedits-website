@@ -115,7 +115,7 @@ function ServiceCard({ index, dealt, cols, phone }: { index: number; dealt: bool
 
       <div className="relative flex h-full flex-col justify-between p-4 transition-colors duration-500 group-hover:text-white md:p-6">
         <div className="flex items-start justify-between gap-3">
-          <span className="svc-num font-band text-[clamp(2.6rem,6.5vh,5.5rem)] font-black leading-[0.8] tracking-tighter">
+          <span className="svc-num font-band text-[clamp(2.6rem,6.5vh,5.5rem)] font-black leading-[0.8] tracking-[0.04em]">
             {String(index + 1).padStart(2, "0")}
           </span>
           <span className="svc-acc grid size-9 shrink-0 place-items-center rounded-full border border-current/25 transition-[transform,color] duration-700 group-hover:rotate-[360deg] md:size-11">
