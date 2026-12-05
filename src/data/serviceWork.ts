@@ -95,7 +95,7 @@ const HIGHLIGHTS: Record<string, number[]> = {
   "content-creation-animation": [1, 21, 4, 34, 29, 37],
   "social-media-management": [], // filled below from the content list
   "meta-ads": [1, 0, 3, 10, 17, 15],
-  "website-design-development": [0, 1, 2, 5, 3, 7], // Tree Pulp, True Connectz, Lspace, Cricketeria, Cloud site, Cloud Aura banner
+  "website-design-development": [0, 1, 2, 5, 3], // Tree Pulp, True Connectz, Lspace, Cricketeria, Cloud site
   "technical-graphics-animation": [0, 1, 3, 5, 9, 11],
 };
 

@@ -32,7 +32,7 @@ function Logo({ name, file }: { name: string; file: string }) {
         title={name}
         loading="lazy"
         draggable={false}
-        className="max-h-8 w-auto md:max-h-14 max-w-full object-contain opacity-70 grayscale transition-all duration-300 hover:scale-110 hover:opacity-100 hover:grayscale-0"
+        className="max-h-8 w-auto md:max-h-14 max-w-full object-contain opacity-70 brightness-0 invert transition-all duration-300 hover:scale-110 hover:opacity-100"
       />
     </div>
   );
@@ -41,18 +41,18 @@ function Logo({ name, file }: { name: string; file: string }) {
 export function WildClientele() {
   const half = Math.ceil(clients.length / 2);
   return (
-    <section id="clients" data-rail-light className="overflow-hidden bg-white py-16 text-black md:py-32">
+    <section id="clients" className="overflow-hidden bg-[#0a0a0a] py-16 text-white md:py-32">
       <div className="mx-auto mb-10 md:mb-14 max-w-4xl px-6 text-center">
         <p className="mb-4 text-xs font-bold uppercase tracking-[0.4em] text-[#2641FF]">Clientele / 04</p>
         <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-black leading-none tracking-tight">
           Brands that trust <span className="chrome-text pr-[0.06em] font-light italic">Shaffedits</span>
         </h2>
-        <p className="mt-4 text-sm text-black/50">
+        <p className="mt-4 text-sm text-white/50">
           <span className="font-semibold text-[#2641FF]">40+ brands</span> · (scroll faster, they get excited)
         </p>
       </div>
       <div aria-hidden className="neon-line h-[2px]" />
-      <VelocityMarquee baseVelocity={1.6} className="border-b border-black/10">
+      <VelocityMarquee baseVelocity={1.6} className="border-b border-white/10">
         {clients.slice(0, half).map(([n, f]) => (
           <Logo key={n} name={n} file={f} />
         ))}

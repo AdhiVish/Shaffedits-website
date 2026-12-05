@@ -16,11 +16,11 @@ type Video = { title: string; client: string; src?: string; poster?: string };
 const videos: Video[] = [
   { title: "Reel 04", client: "Shaffedits", src: `${base}videos/reel-04.mp4`, poster: `${base}videos/reel-04.webp` },
   { title: "Reel 05", client: "Shaffedits", src: `${base}videos/reel-05.mp4`, poster: `${base}videos/reel-05.webp` },
-  { title: "Reel 06", client: "Shaffedits", src: `${base}videos/reel-06.mp4`, poster: `${base}videos/reel-06.webp` },
-  { title: "Showreel 2026", client: "Shaffedits", src: `${base}videos/showreel.mp4`, poster: `${base}videos/showreel.webp` },
-  { title: "Reel 08", client: "Shaffedits", src: `${base}videos/reel-08.mp4`, poster: `${base}videos/reel-08.webp` },
-  { title: "Reel 08", client: "Lspace", src: `${base}videos/lspace-reel-08.mp4`, poster: `${base}videos/lspace-reel-08.webp` },
   { title: "Reel 06 · June", client: "Shaffedits", src: `${base}videos/reel-06-jun.mp4`, poster: `${base}videos/reel-06-jun.webp` },
+  { title: "Showreel 2026", client: "Shaffedits", src: `${base}videos/showreel.mp4`, poster: `${base}videos/showreel.webp` },
+  { title: "Reel 08", client: "Lspace", src: `${base}videos/lspace-reel-08.mp4`, poster: `${base}videos/lspace-reel-08.webp` },
+  { title: "Reel 08", client: "Shaffedits", src: `${base}videos/reel-08.mp4`, poster: `${base}videos/reel-08.webp` },
+  { title: "Reel 06", client: "Shaffedits", src: `${base}videos/reel-06.mp4`, poster: `${base}videos/reel-06.webp` },
 ];
 
 const RATIO = 16 / 9; // vertical reel cards
