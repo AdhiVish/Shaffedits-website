@@ -106,7 +106,7 @@ export function PhoneHero() {
                 <MaskedLine words={["We", "build", "brands"]} start={1.5} x={zero} />
               </span>
               <span className="ph-scrub ph-line2 block">
-                <MaskedLine words={["people", "remember"]} start={1.85} accentIndex={0} x={zero} />
+                <MaskedLine words={["&", "creatives"]} start={1.85} accentIndex={1} x={zero} />
               </span>
             </h1>
 

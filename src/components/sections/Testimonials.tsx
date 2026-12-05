@@ -71,7 +71,7 @@ export function Testimonials() {
   return (
     <section id="reviews"
       ref={ref}
-      className="bg-black px-6 py-28 text-white md:py-40"
+      className="bg-black px-6 pt-28 pb-14 text-white md:py-40"
     >
       <div className="mx-auto max-w-4xl text-center">
         <p className="mb-6 text-xs font-bold uppercase tracking-[0.4em] text-[#2641FF]">

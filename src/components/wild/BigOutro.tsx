@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useJsScroll } from "@/components/wild/useJsScroll";
+import { useIsPhone } from "@/lib/usePhone";
 
 const WHATSAPP_URL = `https://wa.me/918807705502?text=${encodeURIComponent("Hi Shaffedits! I have an idea")}`;
 
@@ -32,7 +33,8 @@ function Letter({ ch, seed, progress }: { ch: string; seed: number; progress: Mo
 /** The letters rain down and land as you scroll into the contact form. */
 export function BigOutro() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useJsScroll({ target: ref, offset: ["start start", "end end"] });
+  const phone = useIsPhone();
+  const { scrollYProgress } = useJsScroll({ target: ref, offset: phone ? ["start end", "end end"] : ["start start", "end end"] });
   const sub = useTransform(scrollYProgress, [0.6, 0.85], [0, 1]);
   const subY = useTransform(scrollYProgress, [0.6, 0.85], ["40px", "0px"]);
   // the button only takes clicks once it has faded in
@@ -40,7 +42,7 @@ export function BigOutro() {
   let seed = 1;
 
   return (
-    <section ref={ref} data-rail-light className="relative h-[220vh] bg-white text-black">
+    <section ref={ref} data-rail-light className="relative h-[150vh] md:h-[220vh] bg-white text-black">
       <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-2 text-center md:px-4">
         <h2 aria-label="Got an idea?" className="font-display text-[clamp(4rem,28vw,20rem)] font-black md:text-[clamp(4rem,19vw,20rem)] leading-[0.82] tracking-tight">
           {LINES.map((line) => (

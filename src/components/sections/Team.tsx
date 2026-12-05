@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Camera } from "lucide-react";
 import logoWhite from "@/assets/logo-white.png";
+import { useIsPhone } from "@/lib/usePhone";
 
 type Member = { name: string; role: string; bio?: string; image?: string; signature?: string };
 
@@ -128,9 +129,16 @@ const num = (i: number) => `${String(i + 1).padStart(2, "0")} / ${String(team.le
 
 /** Left page: the photo, edge to edge. */
 function PhotoPage({ m, i, side }: { m: Member; i: number; side: "left" | "right" }) {
+  // phone pages are tall and narrow: show the whole photo (fit to width, centred) instead of a tight crop
+  const fit = useIsPhone() && !!m.image;
   return (
     <Paper side={side}>
-      <div className="absolute inset-[1.1em] overflow-hidden rounded-[0.6em] bg-black/[0.05] ring-1 ring-black/10">
+      <div
+        className={
+          "absolute overflow-hidden rounded-[0.6em] bg-black/[0.05] ring-1 ring-black/10 " +
+          (fit ? "inset-x-[0.8em] top-1/2 aspect-[900/1278] -translate-y-1/2" : "inset-[1.1em]")
+        }
+      >
         {m.image ? (
           <img src={m.image} alt={m.name} draggable={false} className="h-full w-full object-cover" />
         ) : (
