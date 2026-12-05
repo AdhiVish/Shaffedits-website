@@ -21,8 +21,10 @@ export function SmoothScroll() {
     // per-frame loop and scroll-state class flips still cost frames on a phone.
     if (isPhone()) return;
     const lenis = new Lenis({
-      lerp: 0.12, // higher = catches up faster (0.085 felt floaty/slow)
-      wheelMultiplier: 1,
+      lerp: 0.1, // higher = catches up faster (0.085 felt floaty/slow)
+      // desktop only (phones return above): each wheel notch / trackpad swipe moves 60% as far,
+      // so text and scroll-driven scenes can be read instead of flying past
+      wheelMultiplier: 0.6,
       anchors: true,
       autoRaf: true,
     });
