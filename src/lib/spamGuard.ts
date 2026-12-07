@@ -1,23 +1,18 @@
 /**
- * Contact-form spam checks, run in the browser before anything is sent.
+ * Browser-side cooldown for the contact form: one browser can send at most one
+ * enquiry a minute, three an hour.
  *
- * - Honeypot: a hidden field people never see; simple bots fill every field.
- * - Time check: a person needs a few seconds to fill the form; bots post instantly.
- * - Link check: messages stuffed with links are almost always spam.
- * - Cooldown: one browser can send at most one enquiry a minute, three an hour.
- *
- * A bot that trips a check is shown the normal "thanks" message, so it gets
- * no hint about what blocked it. These checks stop casual bots; the
- * Worker (worker/index.ts: Turnstile, honeypot, per-IP rate limit) stops the rest.
+ * Real bot blocking happens on the server (worker/index.ts: Cloudflare
+ * Turnstile, per-IP rate limit). We deliberately do NOT silently drop messages
+ * here any more: browser autofill can fill the hidden honeypot field, and a
+ * real visitor would then see "thanks" while nothing was sent.
  */
 
-const MIN_FILL_MS = 4000;
-const MAX_LINKS = 2;
 const COOLDOWN_MS = 60_000;
 const HOURLY_MAX = 3;
 const KEY = "se-sent";
 
-export type SpamVerdict = "ok" | "bot" | "cooldown";
+export type SpamVerdict = "ok" | "cooldown";
 
 function readSends(): number[] {
   try {
@@ -28,12 +23,7 @@ function readSends(): number[] {
   }
 }
 
-export function checkSpam(opts: { honeypot: string; startedAt: number; message: string }): SpamVerdict {
-  if (opts.honeypot.trim()) return "bot";
-  if (Date.now() - opts.startedAt < MIN_FILL_MS) return "bot";
-  const links = opts.message.match(/https?:\/\/|www\./gi)?.length ?? 0;
-  if (links > MAX_LINKS) return "bot";
-
+export function checkSpam(): SpamVerdict {
   const now = Date.now();
   const recent = readSends().filter((t) => now - t < 3_600_000);
   if (recent.length >= HOURLY_MAX) return "cooldown";

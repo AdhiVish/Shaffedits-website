@@ -30,9 +30,8 @@ export function ContactCTA() {
   // Cloudflare Turnstile token (empty until the check passes)
   const [token, setToken] = useState("");
   const turnstile = useRef<TurnstileHandle>(null);
-  // spam protection (see lib/spamGuard): hidden honeypot field + time since the form appeared
+  // hidden honeypot field; the server logs it (Turnstile does the real bot check)
   const [honeypot, setHoneypot] = useState("");
-  const startedAt = useRef(Date.now());
   const {
     register,
     handleSubmit,
@@ -53,14 +52,7 @@ export function ContactCTA() {
   const phone = watch("phone");
 
   const onSubmit = async (data: FormData) => {
-    const verdict = checkSpam({ honeypot, startedAt: startedAt.current, message: data.message });
-    if (verdict === "bot") {
-      // look like it worked, so the bot learns nothing
-      setState("success");
-      reset();
-      return;
-    }
-    if (verdict === "cooldown") {
+    if (checkSpam() === "cooldown") {
       setState("cooldown");
       return;
     }
@@ -76,7 +68,7 @@ export function ContactCTA() {
         phone: data.phone,
         message: data.message,
         token,
-        company_website: honeypot,
+        se_hp_check: honeypot,
       });
       recordSend();
       setState("success");
@@ -188,9 +180,11 @@ export function ContactCTA() {
               Company website
               <input
                 type="text"
-                name="company_website"
+                name="se_hp_check"
                 tabIndex={-1}
-                autoComplete="off"
+                autoComplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore="true"
                 value={honeypot}
                 onChange={(e) => setHoneypot(e.target.value)}
               />

@@ -6,7 +6,7 @@ interface ContactEnquiry {
   /** Cloudflare Turnstile token from the widget under the form. */
   token: string;
   /** Honeypot field; empty for people. */
-  company_website: string;
+  se_hp_check: string;
 }
 
 /**

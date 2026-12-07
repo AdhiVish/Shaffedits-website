@@ -1,7 +1,7 @@
 /**
  * shaffedits-contact: the website's contact form backend.
  *
- * POST /  { name, email, phone, message, token, company_website }
+ * POST /  { name, email, phone, message, token, se_hp_check }
  *   1. origin must be the Shaffedits site (CORS)
  *   2. honeypot empty, fields valid and within limits
  *   3. per-IP rate limit
@@ -56,8 +56,6 @@ export default {
       return json({ ok: false, error: "bad_json" }, 400, cors);
     }
 
-    // Honeypot filled → pretend success so the bot learns nothing.
-    if (typeof body.company_website === "string" && body.company_website.trim() !== "") return json({ ok: true }, 200, cors);
 
     const data = {} as Record<Field, string>;
     for (const f of Object.keys(LIMITS) as Field[]) {
@@ -67,7 +65,11 @@ export default {
       data[f] = v;
     }
     if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email)) return json({ ok: false, error: "invalid", field: "email" }, 400, cors);
-    if ((data.message.match(/https?:\/\//gi) ?? []).length > 2) return json({ ok: true }, 200, cors); // link spam
+    // Turnstile (below) is the real bot check. Honeypot / many links only flag the
+    // email, never drop it silently: browser autofill can fill the honeypot.
+    const honeypot = typeof body.se_hp_check === "string" && body.se_hp_check.trim() !== "";
+    const manyLinks = (data.message.match(/https?:\/\//gi) ?? []).length > 2;
+    const flag = honeypot || manyLinks ? "[possible spam] " : "";
 
     const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
     if (env.RATE && !(await env.RATE.limit({ key: ip })).success) return json({ ok: false, error: "rate" }, 429, cors);
@@ -105,7 +107,7 @@ export default {
         from: env.FROM_EMAIL,
         to: [env.TO_EMAIL],
         reply_to: data.email,
-        subject: `New enquiry: ${data.name.replace(/[\r\n]+/g, " ")}`,
+        subject: `${flag}New enquiry: ${data.name.replace(/[\r\n]+/g, " ")}`,
         html,
         text,
       }),
@@ -114,6 +116,7 @@ export default {
       console.error("Resend failed", sent.status, await sent.text());
       return json({ ok: false, error: "send" }, 502, cors);
     }
+    console.log("Enquiry sent", flag ? "(flagged)" : "");
     return json({ ok: true }, 200, cors);
   },
 };
