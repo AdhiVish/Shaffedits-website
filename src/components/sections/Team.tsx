@@ -29,7 +29,7 @@ export const team: Member[] = [
   },
   {
     name: "Adhi",
-    role: "Web Developer",
+    role: "Web Developer & Search Marketing Specialist",
     bio: "Develops and maintains responsive, user-friendly websites, combining functionality and design to create seamless digital experiences for brands and businesses.",
     image: sig("adhi.webp"),
     signature: sig("sig-adhi.webp"),
@@ -50,7 +50,7 @@ export const team: Member[] = [
   },
   {
     name: "Shoaib",
-    role: "Meta Ads Manager",
+    role: "Web Developer & Paid Social Intern",
     bio: "Plans, launches, and optimises Meta ad campaigns across Facebook and Instagram, using smart targeting and data-driven insights to turn creative into real reach, leads, and sales.",
     image: sig("shoaib.webp"),
     signature: sig("sig-shoaib.webp"),
