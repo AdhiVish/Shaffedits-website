@@ -1,0 +1,24 @@
+# Cloudflare Worker that receives the website's contact form.
+# Deploy from this folder:  npx wrangler deploy
+# Secrets (set once in the Cloudflare dashboard → Workers → shaffedits-contact →
+# Settings → Variables and Secrets, type "Secret"):
+#   RESEND_API_KEY    – Resend key with sending access for shaffedits.com
+#   TURNSTILE_SECRET  – the Turnstile widget's Secret Key
+name = "shaffedits-contact"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+TO_EMAIL = "hi@shaffedits.com"
+FROM_EMAIL = "Shaffedits Website <website@shaffedits.com>"
+ALLOWED_ORIGINS = "https://shaffedits.com,https://www.shaffedits.com,https://adhivish.github.io"
+
+# At most 3 sends per minute from one IP (on top of Turnstile).
+[[ratelimits]]
+name = "RATE"
+namespace_id = "4101"
+simple = { limit = 3, period = 60 }
+
+[observability]
+enabled = true

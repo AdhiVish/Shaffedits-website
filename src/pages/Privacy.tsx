@@ -41,8 +41,9 @@ export default function Privacy() {
             <h2>How we use it</h2>
             <p>
               We use enquiry details only to reply to you and prepare a proposal. We never sell your data, and we don't
-              add you to mailing lists without your consent. Enquiries are delivered to our inbox through EmailJS, a
-              form-to-email service, which processes them on our behalf.
+              add you to mailing lists without your consent. Enquiries are delivered to our inbox through Cloudflare
+              and Resend (an email delivery service), which process them on our behalf. To block spam, the form uses
+              Cloudflare Turnstile, a privacy-friendly security check that does not use cookies for advertising.
             </p>
           </div>
 

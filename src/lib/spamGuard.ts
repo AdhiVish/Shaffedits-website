@@ -7,8 +7,8 @@
  * - Cooldown: one browser can send at most one enquiry a minute, three an hour.
  *
  * A bot that trips a check is shown the normal "thanks" message, so it gets
- * no hint about what blocked it. These checks stop casual bots; the EmailJS
- * dashboard settings (allowed domain, rate limit, CAPTCHA) stop the rest.
+ * no hint about what blocked it. These checks stop casual bots; the
+ * Worker (worker/index.ts: Turnstile, honeypot, per-IP rate limit) stops the rest.
  */
 
 const MIN_FILL_MS = 4000;

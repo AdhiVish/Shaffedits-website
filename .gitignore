@@ -38,3 +38,7 @@ node_modules
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Cloudflare Worker local secrets / state
+worker/.dev.vars
+worker/.wrangler/

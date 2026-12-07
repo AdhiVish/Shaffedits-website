@@ -4,11 +4,12 @@ import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { sendContactEnquiry } from "@/lib/contactEmail";
+import { ContactError, TURNSTILE_SITE_KEY, sendContactEnquiry } from "@/lib/contactEmail";
 import { checkSpam, recordSend } from "@/lib/spamGuard";
 import { Instagram, Linkedin, Youtube, CheckCircle2, AlertCircle } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { GlowButton } from "../ui/GlowButton";
+import { Turnstile, type TurnstileHandle } from "../ui/Turnstile";
 import "react-phone-input-2/lib/style.css";
 
 // Lazy-loaded: react-phone-input-2 bundles country/flag data (~490KB) that
@@ -25,7 +26,10 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export function ContactCTA() {
-  const [state, setState] = useState<"idle" | "sending" | "success" | "error" | "cooldown">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "success" | "error" | "cooldown" | "captcha">("idle");
+  // Cloudflare Turnstile token (empty until the check passes)
+  const [token, setToken] = useState("");
+  const turnstile = useRef<TurnstileHandle>(null);
   // spam protection (see lib/spamGuard): hidden honeypot field + time since the form appeared
   const [honeypot, setHoneypot] = useState("");
   const startedAt = useRef(Date.now());
@@ -60,15 +64,30 @@ export function ContactCTA() {
       setState("cooldown");
       return;
     }
+    if (!token) {
+      setState("captcha");
+      return;
+    }
     setState("sending");
     try {
-      await sendContactEnquiry(data);
+      await sendContactEnquiry({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        message: data.message,
+        token,
+        company_website: honeypot,
+      });
       recordSend();
       setState("success");
       reset();
     } catch (err) {
       console.error("Contact form send failed:", err);
-      setState("error");
+      const code = err instanceof ContactError ? err.code : "";
+      setState(code === "rate" ? "cooldown" : code === "captcha" ? "captcha" : "error");
+    } finally {
+      // a token works once; get a fresh one for any next send
+      turnstile.current?.reset();
     }
   };
 
@@ -190,6 +209,10 @@ export function ContactCTA() {
           </label>
           {errors.consent?.message && <p className="mt-2 text-xs text-red-300">{errors.consent.message}</p>}
 
+          <div className="mt-6">
+            <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
+          </div>
+
           <div className="mt-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
             <GlowButton type="submit" disabled={state === "sending"} tone="lime">
               {state === "sending" ? "Sending…" : "Book a call"}
@@ -204,6 +227,12 @@ export function ContactCTA() {
               <p role="alert" className="flex items-center gap-2 text-sm text-white/80">
                 <AlertCircle className="h-4 w-4" />
                 You've just sent us a message. Please wait a minute, or reach us on WhatsApp.
+              </p>
+            )}
+            {state === "captcha" && (
+              <p role="alert" className="flex items-center gap-2 text-sm text-white/80">
+                <AlertCircle className="h-4 w-4" />
+                Please complete the quick security check above, then send again.
               </p>
             )}
             {state === "error" && (

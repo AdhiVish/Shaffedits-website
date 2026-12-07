@@ -4,21 +4,21 @@ import { defineConfig, type Plugin } from "vite";
  * Content Security Policy, added to the built page only (the dev server needs
  * inline scripts for hot reload). Browsers will then only run scripts from this
  * site, load fonts from Google Fonts, and send data only to this site and
- * EmailJS (the contact form). Anything else injected into the page is blocked.
+ * the contact-form Worker; Cloudflare Turnstile (bot check) may load its script and frame. Anything else injected into the page is blocked.
  * If you add analytics (GA4, Meta Pixel…), add its domains here too.
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "media-src 'self'",
-  "connect-src 'self' https://api.emailjs.com",
+  "connect-src 'self' https://*.workers.dev",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-src 'none'",
+  "frame-src https://challenges.cloudflare.com",
   "upgrade-insecure-requests",
 ].join("; ");
 

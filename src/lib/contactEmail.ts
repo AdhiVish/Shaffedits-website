@@ -1,30 +1,36 @@
-import emailjs from "@emailjs/browser";
-
 interface ContactEnquiry {
   name: string;
   email: string;
   phone: string;
   message: string;
+  /** Cloudflare Turnstile token from the widget under the form. */
+  token: string;
+  /** Honeypot field; empty for people. */
+  company_website: string;
 }
 
-// These are public browser SDK identifiers, not private credentials.
-// Optional local environment values can override this site's configured account.
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || "service_clu4c65";
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || "template_yti2l9y";
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || "caODYuv3Wp48p9Ms7";
+/**
+ * Our Cloudflare Worker (worker/index.ts) checks the Turnstile token and sends
+ * the enquiry to hi@shaffedits.com through Resend. No keys live in the browser.
+ */
+export const CONTACT_ENDPOINT =
+  import.meta.env.VITE_CONTACT_ENDPOINT?.trim() || "https://shaffedits-contact.WORKERS_SUBDOMAIN.workers.dev";
+
+/** Turnstile Site Key (public). Local dev uses Cloudflare's always-pass test key. */
+export const TURNSTILE_SITE_KEY = import.meta.env.DEV ? "1x00000000000000000000AA" : "0x4AAAAAAGj1DsjNUE7gS86A";
+
+export class ContactError extends Error {
+  constructor(public code: string) {
+    super(code);
+  }
+}
 
 export async function sendContactEnquiry(data: ContactEnquiry) {
-  // The template fixes the recipient to hi@shaffedits.com and uses user_email
-  // for Reply-To. Keep these names aligned with its message-body variables.
-  return emailjs.send(
-    SERVICE_ID,
-    TEMPLATE_ID,
-    {
-      user_name: data.name,
-      user_email: data.email,
-      user_phone: data.phone,
-      message: data.message,
-    },
-    { publicKey: PUBLIC_KEY },
-  );
+  const res = await fetch(CONTACT_ENDPOINT, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!res.ok || !body.ok) throw new ContactError(body.error ?? `http_${res.status}`);
 }
