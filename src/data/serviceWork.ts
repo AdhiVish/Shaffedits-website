@@ -107,11 +107,19 @@ const HIGHLIGHTS: Record<string, number[]> = {
   "technical-graphics-animation": [0, 1, 3, 5, 9, 11],
 };
 
-const contentPicks = [6, 12, 54, 16, 26, 60].map((i) => content[i]);
+/** Social Media gallery: our client Instagram profiles on a phone, in this order. */
+const socialPicks: WorkPiece[] = [
+  "Lspace · Instagram profile",
+  "Purple Curve · Instagram profile",
+  "Cloud Apparels · Instagram profile",
+  "Lspace · Instagram feed",
+  "Shaffedits · Instagram profile",
+  "Shaffedits · Instagram feed",
+].map((alt, i) => ({ src: pf("Social Media", `social-0${i + 1}.webp`), alt }));
 
 export const serviceHighlights: Record<string, WorkPiece[]> = Object.fromEntries(
   Object.entries(serviceWork).map(([slug, list]) => [
     slug,
-    slug === "social-media-management" ? contentPicks : (HIGHLIGHTS[slug] ?? [0, 1, 2, 3, 4, 5]).map((i) => list[i]).filter(Boolean),
+    slug === "social-media-management" ? socialPicks : (HIGHLIGHTS[slug] ?? [0, 1, 2, 3, 4, 5]).map((i) => list[i]).filter(Boolean),
   ]),
 );
