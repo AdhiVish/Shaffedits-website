@@ -27,7 +27,7 @@ export function ServiceScrollPage({ slug, seo, workTitle }: Props) {
     <>
       <SEOHead title={seo.title} description={seo.description} path={seo.path} />
       <ScrollHero content={content} work={work} />
-      <WorkArch work={work} title={workTitle} />
+      <WorkArch work={work} title={workTitle} ratio={slug === "meta-ads" ? 1.25 : 1.5} />
       <CapabilityStack content={content} />
       <ProcessRail content={content} />
       <StatsBurst content={content} />

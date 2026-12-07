@@ -210,7 +210,7 @@ export function ScrollHero({ content, work }: { content: ServiceContent; work: W
 /* 2. THE WORK — six highlights fanned in an arch                       */
 /* ------------------------------------------------------------------ */
 
-export function WorkArch({ work, title }: { work: WorkPiece[]; title: [string, string] }) {
+export function WorkArch({ work, title, ratio = 1.5 }: { work: WorkPiece[]; title: [string, string]; ratio?: number }) {
   const photos = work.slice(0, 6);
   return (
     <section id="work" className="relative overflow-hidden bg-black px-5 pt-24 pb-20 text-white md:px-12 md:pt-32 md:pb-28">
@@ -225,7 +225,7 @@ export function WorkArch({ work, title }: { work: WorkPiece[]; title: [string, s
           {title[0]} <span className="chrome-text pr-[0.06em] font-light italic">{title[1]}</span>
         </h2>
       </div>
-      <ArchFan photos={photos} ratio={1.5} maxW={220} label="Selected work" caption className="relative mt-10 md:mt-14" />
+      <ArchFan photos={photos} ratio={ratio} maxW={220} label="Selected work" caption className="relative mt-10 md:mt-14" />
     </section>
   );
 }

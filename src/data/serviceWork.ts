@@ -72,6 +72,14 @@ export const serviceWork: Record<string, WorkPiece[]> = {
   "content-creation-animation": content,
   "social-media-management": [...byClient("Purple Curve"), ...byClient("Lspace"), ...byClient("Cloud Apparels")],
   "meta-ads": [
+    ...[
+      "Leads that reach you",
+      "Start the chat",
+      "Get seen. Stay known.",
+      "Clicks that visit",
+      "Bring them to your page",
+      "Turn interest into sales",
+    ].map((a, i) => ({ src: pf("Meta Ads", `meta-ads-0${i + 1}.webp`), alt: `Shaffedits · ${a}` })),
     { src: show("t01"), alt: "Cloud Apparels · “Don't buy this shirt” ad" },
     ...byClient("Cloud Apparels").slice(2, 5),
     { src: show("t10"), alt: "Cloud Apparels · Fabric heritage ad" },
@@ -94,7 +102,7 @@ const HIGHLIGHTS: Record<string, number[]> = {
   "branding-design": [6, 0, 20, 7, 18, 16],
   "content-creation-animation": [1, 21, 4, 34, 29, 37],
   "social-media-management": [], // filled below from the content list
-  "meta-ads": [1, 0, 3, 10, 17, 15],
+  "meta-ads": [0, 1, 2, 3, 4, 5], // Shaffedits Meta Ads set 01–06, in order
   "website-design-development": [0, 1, 2, 5, 3], // Tree Pulp, True Connectz, Lspace, Cricketeria, Cloud site
   "technical-graphics-animation": [0, 1, 3, 5, 9, 11],
 };
