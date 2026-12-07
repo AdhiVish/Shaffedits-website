@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { openCookieSettings } from "./CookieConsent";
+import { BUSINESS } from "@/data/seo";
 import { motion, useTransform } from "motion/react";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import logoWhite from "@/assets/logo-white.png";
@@ -45,8 +46,14 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3">
         <div>
           <p className="max-w-xs text-sm">
-            Creative agency building brands people remember.
+            Creative agency in Chennai, building brands people remember since {BUSINESS.foundingDate}.
           </p>
+          {/* name, address, phone: keep exactly as on the Google Business Profile */}
+          <address className="mt-5 max-w-xs text-sm not-italic leading-relaxed text-white/50">
+            {BUSINESS.street},<br />
+            {BUSINESS.city}, {BUSINESS.region} {BUSINESS.postalCode}
+            <span className="mt-2 block">Mon – Sat, 9am – 6pm</span>
+          </address>
         </div>
         <div className="text-sm">
           <p className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-white/40">Explore</p>
