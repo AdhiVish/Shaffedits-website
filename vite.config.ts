@@ -14,7 +14,7 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "media-src 'self'",
-  "connect-src 'self' https://shaffedits-contact.falling-hat-a1f2.workers.dev",
+  "connect-src 'self' https://shaffedits-contact.falling-hat-a1f2.workers.dev https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -76,9 +76,12 @@ export default {
     if (!token) return json({ ok: false, error: "captcha" }, 400, cors);
     const ts = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
-      body: new URLSearchParams({ secret: env.turnstile_key, response: token, remoteip: ip }),
-    }).then(async (r) => (await r.json()) as { success: boolean });
-    if (!ts.success) return json({ ok: false, error: "captcha" }, 400, cors);
+      body: new URLSearchParams({ secret: env.turnstile_key.trim(), response: token, remoteip: ip }),
+    }).then(async (r) => (await r.json()) as { success: boolean; "error-codes"?: string[]; hostname?: string });
+    if (!ts.success) {
+      console.error("Turnstile rejected", ts["error-codes"], ts.hostname);
+      return json({ ok: false, error: "captcha" }, 400, cors);
+    }
 
     const rows = [
       ["Name", data.name],
@@ -97,7 +100,7 @@ export default {
 
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { authorization: `Bearer ${env.resend_key}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${env.resend_key.trim()}`, "content-type": "application/json" },
       body: JSON.stringify({
         from: env.FROM_EMAIL,
         to: [env.TO_EMAIL],
