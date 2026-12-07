@@ -14,7 +14,7 @@ interface ContactEnquiry {
  * the enquiry to hi@shaffedits.com through Resend. No keys live in the browser.
  */
 export const CONTACT_ENDPOINT =
-  import.meta.env.VITE_CONTACT_ENDPOINT?.trim() || "https://shaffedits-contact.WORKERS_SUBDOMAIN.workers.dev";
+  import.meta.env.VITE_CONTACT_ENDPOINT?.trim() || "https://shaffedits-contact.falling-hat-a1f2.workers.dev";
 
 /** Turnstile Site Key (public). Local dev uses Cloudflare's always-pass test key. */
 export const TURNSTILE_SITE_KEY = import.meta.env.DEV ? "1x00000000000000000000AA" : "0x4AAAAAAGj1DsjNUE7gS86A";
