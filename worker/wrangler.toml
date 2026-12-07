@@ -2,8 +2,8 @@
 # Deploy from this folder:  npx wrangler deploy
 # Secrets (set once in the Cloudflare dashboard → Workers → shaffedits-contact →
 # Settings → Variables and Secrets, type "Secret"):
-#   RESEND_API_KEY    – Resend key with sending access for shaffedits.com
-#   TURNSTILE_SECRET  – the Turnstile widget's Secret Key
+#   resend_key    – Resend key with sending access for shaffedits.com
+#   turnstile_key  – the Turnstile widget's Secret Key
 name = "shaffedits-contact"
 main = "index.ts"
 compatibility_date = "2026-12-01"
