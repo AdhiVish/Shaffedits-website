@@ -5,6 +5,12 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+# PRE-LAUNCH HOLD: while this is "true", shaffedits.com only shows the
+# "Coming soon" page in holding/ (noindex), not the real site.
+# To LAUNCH: set it to "false" and push to main.
+env:
+  HOLDING: "true"
+
 permissions:
   contents: read
   pages: write
@@ -41,6 +47,13 @@ jobs:
       # react-router pick up the real route from the URL on load.
       - name: SPA fallback for GitHub Pages
         run: cp dist/index.html dist/404.html
+
+      - name: Pre-launch hold (serve Coming soon page only)
+        if: env.HOLDING == 'true'
+        run: |
+          rm -rf dist
+          cp -r holding dist
+          cp dist/index.html dist/404.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
