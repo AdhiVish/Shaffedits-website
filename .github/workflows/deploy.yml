@@ -9,7 +9,7 @@ on:
 # "Coming soon" page in holding/ (noindex), not the real site.
 # To LAUNCH: set it to "false" and push to main.
 env:
-  HOLDING: "false"
+  HOLDING: "true"
 
 permissions:
   contents: read
