@@ -2,32 +2,42 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "motion/react";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 
-// PLACEHOLDER testimonials — replace with real client quotes when available.
+// Real client reviews (supplied 2026-12-14), in the order the client gave them.
 const items = [
   {
     quote:
-      "Shaffedits redefined how our brand shows up online. The creative was sharp, the strategy was thoughtful, and the results spoke for themselves.",
-    company: "Cloud Apparels",
-  },
-  {
-    quote:
-      "From the first call, they felt like an extension of our team. Every deliverable was on brand and on business.",
+      "Working with Shaff Edits has been a breeze from day one till now. They have literally handled everything from our branding and website to content creation and social media management. They always find creative ways to offer solutions to our problems. We are enjoying the collaboration, and we would totally recommend Shaff Edits to others.",
     company: "Lspace",
+    kind: "Interior design & construction",
   },
   {
     quote:
-      "They took our messy vision and shipped a brand system we could actually scale. The content engine they built keeps paying off.",
+      "Shaff Edits designed our official logo in such an interesting and professional way. We are so happy that we reached out to them for our branding needs. Now, we are also collaborating with them for content creation and social media management. Very excited indeed!",
+    company: "Found 47",
+    kind: "Event organising space",
+  },
+  {
+    quote:
+      "They have done excellent branding and content creation work for us, and we are totally happy to have them as our creative agency. We would totally recommend them with confidence.",
     company: "Purple Curve",
+    kind: "Designer brand",
   },
   {
     quote:
-      "Editorial quality creative with a focus on performance — rare combo. Our CAC dropped and our brand equity grew.",
+      "They have given their best so far in terms of our e-commerce website, branding, social media, and content creation. They went out of their way to help us creatively. Looking forward to more collaborations in the future.",
+    company: "Cloud Apparels",
+    kind: "Clothing",
+  },
+  {
+    quote:
+      "We collaborated with Shaff Edits, and they totally met our expectations with all the reels they created for us.",
     company: "Untangle",
+    kind: "Board room cafe",
   },
 ];
 
 /** How long each review stays up before the slideshow moves on. */
-const SLIDE_MS = 6000;
+const SLIDE_MS = 9000;
 
 export function Testimonials() {
   const [i, setI] = useState(0);
@@ -85,12 +95,13 @@ export function Testimonials() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.5 }}
-              className="font-display text-2xl font-medium leading-snug tracking-tight md:text-4xl"
+              className="font-display text-xl font-medium leading-snug tracking-tight md:text-3xl"
             >
               "{t.quote}"
               <footer className="mt-10 text-sm font-normal not-italic text-white/60">
                 <span className="mx-auto mb-5 block h-px w-12 bg-[#2641FF]" />
                 <span className="font-semibold text-[#2641FF]">{t.company}</span>
+                <span className="mt-1 block text-xs uppercase tracking-[0.2em] text-white/45">{t.kind}</span>
               </footer>
             </motion.blockquote>
           </AnimatePresence>
