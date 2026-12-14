@@ -2,6 +2,7 @@ import { SEOHead } from "@/components/services/SEOHead";
 import { getServiceContent } from "@/data/serviceContent";
 import { serviceHighlights } from "@/data/serviceWork";
 import { ScrollHero, WorkArch } from "./WorkScenes";
+import { LiveSites } from "./LiveSites";
 import { CapabilityStack, ClosingZoom, EcosystemRows, FormulaCollide, ProcessRail, StatsBurst } from "./StoryScenes";
 
 interface Props {
@@ -28,6 +29,7 @@ export function ServiceScrollPage({ slug, seo, workTitle }: Props) {
       <SEOHead title={seo.title} description={seo.description} path={seo.path} />
       <ScrollHero content={content} work={work} />
       <WorkArch work={work} title={workTitle} ratio={slug === "meta-ads" ? 1.25 : 1.5} />
+      {slug === "website-design-development" && <LiveSites />}
       <CapabilityStack content={content} />
       <ProcessRail content={content} />
       <StatsBurst content={content} />

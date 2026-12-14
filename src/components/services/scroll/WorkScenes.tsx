@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { GlowButton } from "@/components/ui/GlowButton";
 import { useJsScroll } from "@/components/wild/useJsScroll";
 import type { ServiceContent } from "@/data/serviceContent";
@@ -121,7 +121,6 @@ export function ScrollHero({ content, work }: { content: ServiceContent; work: W
   const supportO = useTransform(p, [0, 0.3], [1, 0]);
   const numY = useTransform(p, [0, 1], ["0%", "-40%"]);
   const numO = useTransform(p, [0, 0.6], [1, 0]);
-  const cue = useTransform(p, [0, 0.08], [1, 0]);
   const glow = useTransform(p, [0, 0.6], [0.6, 1]);
 
   return (
@@ -192,15 +191,6 @@ export function ScrollHero({ content, work }: { content: ServiceContent; work: W
           </motion.div>
         </div>
 
-        <motion.div
-          style={{ opacity: cue }}
-          className="relative z-10 mb-6 flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-[0.4em] text-white/50"
-        >
-          scroll for the work
-          <motion.span animate={{ y: [0, 8, 0] }} transition={{ duration: 1.4, repeat: Infinity }}>
-            <ArrowDown className="size-4 text-[#2641FF]" />
-          </motion.span>
-        </motion.div>
       </div>
     </section>
   );
